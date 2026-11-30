@@ -397,9 +397,7 @@
         const me = await XIGEM.api('/api/me');
         isAdmin = me.username === '#admin#';
         
-        if (isAdmin) {
-          document.getElementById('clipSection').classList.add('hidden');
-        } else {
+        if (!isAdmin) {
           const stats = await XIGEM.api('/api/stats/today');
           currentQuota = stats;
         }
@@ -444,7 +442,7 @@
 
           if (fileData.status !== 'ready') {
             // 如果不 ready，不初始化时间轴
-          } else if (!isAdmin) {
+          } else {
             // 1. 初始化时间轴实例
             timeline = new TimelineEditor({
               container: document.getElementById('timelineContainer'),
@@ -453,8 +451,14 @@
               inputEnd: document.getElementById('endTime')
             });
 
-            // 2. 填充配额，显示提交按钮
-            timeline.statQuota.textContent = `${currentQuota.count} / ${currentQuota.limit}`;
+            // 2. 普通用户显示每日配额，管理员隐藏配额
+            if (isAdmin) {
+              timeline.statQuota.parentElement.style.display = 'none';
+            } else {
+              timeline.statQuota.textContent = `${currentQuota.count} / ${currentQuota.limit}`;
+            }
+
+            // 3. 显示提交按钮
             timeline.btnClip.style.display = 'inline-block';
 
             // 3. 绑定提交按钮事件
@@ -522,9 +526,11 @@
             timeline.btnDownload.href = XIGEM.BASE + res.downloadUrl.replace(/^\//, '');
             timeline.btnDownload.setAttribute('download', res.outName);
             
-            // 刷新配额
-            const stats = await XIGEM.api('/api/stats/today');
-            timeline.statQuota.textContent = `${stats.count} / ${stats.limit}`;
+            // 仅普通用户刷新每日配额
+            if (!isAdmin) {
+              const stats = await XIGEM.api('/api/stats/today');
+              timeline.statQuota.textContent = `${stats.count} / ${stats.limit}`;
+            }
             
           } else if (res.status === 'failed') {
             XIGEM.toast('切片失败：' + (res.error || '未知错误'), 'error');
