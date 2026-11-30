@@ -1,5 +1,5 @@
 // ============================================================
-// XIGEMBiliREC JS Beta 0.3.0rc1
+// XIGEMBiliREC JS Beta 0.3.0rc2
 // 依赖：express, axios
 // 启动：node server.js
 // ============================================================
@@ -4931,9 +4931,16 @@ function startServer() {
       log('INFO', `监听端口：${port}`);
       log('INFO', `房间数量：${roomsData.rooms.length}`);
       log('INFO', '====================================');
-      // 启动终端命令管理
-
-      startTerminal(serverCfg, roomsData);
+      // 启动本地终端命令管理
+      // systemd 等非交互式环境不创建 readline，避免输入流关闭导致服务退出
+      if (process.stdin.isTTY && process.stdout.isTTY) {
+        startTerminal(serverCfg, roomsData);
+      } else {
+        log(
+          'INFO',
+          '当前为非交互式运行环境，跳过本地终端；可使用网页终端管理'
+        );
+      }
 
       // 首次启动时立即更新所有主播昵称
       refreshRoomNicknames(serverCfg, roomsData).catch(e => {
