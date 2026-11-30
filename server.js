@@ -13,7 +13,6 @@ const APP_VERSION =
   `${VERSION_CHANNEL ? VERSION_CHANNEL + ' ' : ''}${VERSION_NUMBER}${VERSION_PRERELEASE}`;
 
 const express = require('express');
-const express = require('express');
 const axios = require('axios');
 const fs = require('fs');
 const fsp = fs.promises;
