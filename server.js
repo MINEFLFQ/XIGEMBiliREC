@@ -1,9 +1,18 @@
 // ============================================================
-// XIGEMBiliREC JS Beta 0.3.0rc2
+// XIGEMBiliREC JS Beta 0.4.0
 // 依赖：express, axios
 // 启动：node server.js
 // ============================================================
 
+// ---------- 项目版本 ----------
+const VERSION_CHANNEL = 'Beta';
+const VERSION_NUMBER = '0.4.0';
+const VERSION_PRERELEASE = '';
+
+const APP_VERSION =
+  `${VERSION_CHANNEL ? VERSION_CHANNEL + ' ' : ''}${VERSION_NUMBER}${VERSION_PRERELEASE}`;
+
+const express = require('express');
 const express = require('express');
 const axios = require('axios');
 const fs = require('fs');
@@ -1946,10 +1955,6 @@ function pruneClipTasks(serverCfg) {
 }
 
 async function submitClip(session, body, serverCfg) {
-  if (session.username === '#admin#') {
-    throw new Error('管理员账号不可切片');
-  }
-
   const { roomId, fileId, start, end } = body || {};
   const roomIdStr = String(roomId);
 
@@ -1974,9 +1979,12 @@ async function submitClip(session, body, serverCfg) {
   if (endSec <= startSec) throw new Error('终点必须大于起点');
 
   const userId = session.username;
+  const isAdmin = userId === '#admin#';
   const today = stampDate(new Date());
 
+  // 普通用户受每日切片次数限制，管理员不受限制
   if (
+    !isAdmin &&
     getStat(userId, today) >=
     (serverCfg.clip.dailyLimit || 10)
   ) {
@@ -2068,7 +2076,10 @@ async function submitClip(session, body, serverCfg) {
   clipTasks.set(taskId, task);
   clipQueue.push(task);
 
-  bumpStat(userId, today, +1);
+  // 仅统计普通用户的每日切片次数
+  if (!isAdmin) {
+    bumpStat(userId, today, +1);
+  }
 
   runClipQueue(serverCfg);
 
@@ -2513,6 +2524,15 @@ function buildApp(serverCfg, roomsData) {
 
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
+
+  // ---------- 项目版本 ----------
+  // 公开接口，供前端页脚获取当前版本
+  router.get('/api/version', (req, res) => {
+    res.json({
+      ok: true,
+      version: APP_VERSION
+    });
+  });
 
   // ---------- 用户登录 ----------
   router.post('/api/login', (req, res) => {
