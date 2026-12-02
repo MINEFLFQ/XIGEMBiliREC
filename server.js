@@ -517,9 +517,17 @@ function loadSpeedrunRouting() {
     );
   }
 
+  const speedrunRouter = speedrunModule.createSpeedrunRouter();
+
+  if (!speedrunRouter) {
+    throw new Error(
+      'modules/speedrun.js 的 createSpeedrunRouter() 未返回有效 Router'
+    );
+  }
+
   return {
     enabled: true,
-    router: speedrunModule.createSpeedrunRouter()
+    router: speedrunRouter
   };
 }
 
@@ -2827,21 +2835,6 @@ function buildApp(
 
   // ---------- 页面路由 ----------
   
-    // ---------- 公共资源 ----------
-
-  // src 下的所有资源均可直接访问
-  app.use(
-    '/src',
-    express.static(SRC_DIR, {
-      index: false
-    })
-  );
-
-  // 仅公开 timeline.js，不公开整个 modules 目录
-  app.get('/modules/timeline.js', (req, res) => {
-    res.sendFile(TIMELINE_JS);
-  });
-
   // 1. 处理首页
   router.get('/', (req, res) => {
     res.sendFile(path.join(PUBLIC_DIR, 'index.html'));

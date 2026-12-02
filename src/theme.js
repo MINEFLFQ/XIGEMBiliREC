@@ -6,8 +6,12 @@
   'use strict';
 
   // ---------- BASE 路径 ----------
-  // 统一使用绝对路径 /，避免在子页面请求接口时路径错乱
-  const BASE = '/';
+
+  // 常规模式：/
+  // Speedrun 模式：/liveclip/
+  const BASE = /^\/liveclip(?:\/|$)/.test(window.location.pathname)
+    ? '/liveclip/'
+    : '/';
 
   // ---------- 主题 ----------
   const STORAGE_KEY = 'xigem-theme';
@@ -84,7 +88,7 @@
       <header class="site-header">
         <div class="container">
           <a class="brand" href="${BASE}">
-            <img class="brand-logo" src="${BASE}logo.png" alt="logo" onerror="this.style.display='none'">
+            <img class="brand-logo" src="/src/logo.png" alt="logo" onerror="this.style.display='none'">
             <span>XIGEMBiliREC</span>
           </a>
           <nav>
@@ -123,7 +127,7 @@
     el.outerHTML = `
       <footer class="site-footer">
         <div class="container">
-          <p>XIGEMBiliREC · Beta 0.3.0rc1</p>
+          <p>XIGEMBiliREC · Beta 0.5.0</p>
         </div>
       </footer>
     `;
@@ -248,6 +252,7 @@
 
   // ---------- 启动 ----------
   function boot() {
+    applyBasePaths();
     renderHeader();
     renderFooter();
   }

@@ -452,7 +452,7 @@
           </div>
 
           <div class="admin-toolbar">
-            <a href="/list" class="btn">前往媒体库</a>
+            <a href="/list" data-app-path="list" class="btn">前往媒体库</a>
             <button type="button" class="btn refresh-btn" id="refreshBtn" title="刷新数据">↻</button>
           </div>
         </div>
@@ -847,7 +847,7 @@
           }
 
         } catch (e) {
-          window.location.href = '/login';
+          window.location.href = XIGEM.BASE + 'login';
         }
       }
 
@@ -1628,7 +1628,7 @@
         setTerminalStatus(false, '正在连接...');
 
         terminalSource = new EventSource(
-          '/api/admin/terminal/stream'
+          XIGEM.BASE + 'api/admin/terminal/stream'
         );
 
         terminalSource.onopen = () => {

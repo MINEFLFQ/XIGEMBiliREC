@@ -265,7 +265,7 @@
           <div class="info-header" id="fileInfo">加载中...</div>
         </div>
         <div>
-          <a href="/list" class="btn">返回媒体库</a>
+          <a href="/list" data-app-path="list" class="btn">返回媒体库</a>
         </div>
       </div>
 
@@ -523,7 +523,7 @@
             timeline.btnClip.textContent = '提交切片';
             
             timeline.btnDownload.style.display = 'inline-flex';
-            timeline.btnDownload.href = XIGEM.BASE + res.downloadUrl.replace(/^\//, '');
+            timeline.btnDownload.href = res.downloadUrl;
             timeline.btnDownload.setAttribute('download', res.outName);
             
             // 仅普通用户刷新每日配额

@@ -323,7 +323,7 @@
           }
 
           const playBtn = canPlay
-            ? `<a href="/video?file=${encodeURIComponent(fileId)}" class="btn btn-primary" style="padding: 6px 16px; font-size: 12px;">播放/切片</a>`
+            ? `<a href="${XIGEM.BASE}video?file=${encodeURIComponent(fileId)}" class="btn btn-primary" style="padding: 6px 16px; font-size: 12px;">播放/切片</a>`
             : `<button class="btn" disabled style="padding: 6px 16px; font-size: 12px;">请稍候</button>`;
 
           const deleteBtn = (isAdmin && isDeleteMode)
