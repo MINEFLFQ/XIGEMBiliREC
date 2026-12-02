@@ -33,3 +33,6 @@ oldversion/"*.zip"
 "*.tar.gz" 
 "*.7z" 
 "*.rar" 
+
+# Speedrun runtime configuration
+config/speedrun/run.json

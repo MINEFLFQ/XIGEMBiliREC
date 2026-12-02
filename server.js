@@ -6,7 +6,7 @@
 
 // ---------- 项目版本 ----------
 const VERSION_CHANNEL = 'Beta';
-const VERSION_NUMBER = '0.4.0';
+const VERSION_NUMBER = '0.5.0';
 const VERSION_PRERELEASE = '';
 
 const APP_VERSION =
