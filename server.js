@@ -1,5 +1,5 @@
 // ============================================================
-// XIGEMBiliREC JS Beta 0.4.0
+// XIGEMBiliREC JS Beta 0.5.0
 // 依赖：express, axios
 // 启动：node server.js
 // ============================================================
@@ -25,8 +25,26 @@ const readline = require('readline');
 const ROOT = __dirname;
 const CONFIG_DIR = path.join(ROOT, 'config');
 const PUBLIC_DIR = path.join(ROOT, 'public');
-const PUBLIC_STATIC_DIR = path.join(ROOT, 'public-static');
+const SRC_DIR = path.join(ROOT, 'src');
+const MODULES_DIR = path.join(ROOT, 'modules');
 const USER_DIR = path.join(ROOT, 'user');
+
+const SPEEDRUN_MODULE_FILE = path.join(
+  MODULES_DIR,
+  'speedrun.js'
+);
+
+const SPEEDRUN_RUN_CFG = path.join(
+  CONFIG_DIR,
+  'speedrun',
+  'run.json'
+);
+
+const TIMELINE_JS = path.join(
+  MODULES_DIR,
+  'timeline.js'
+);
+
 const SERVER_CFG = path.join(CONFIG_DIR, 'server.json');
 const SERVER_CFG_EXAMPLE = path.join(CONFIG_DIR, 'server.example.json');
 const RUNTIME_CFG = path.join(CONFIG_DIR, 'runtime.json');
@@ -380,7 +398,7 @@ function initConfigs() {
   ensureDir(path.join(USER_DIR, 'tempvideo'));
 
   ensureDir(PUBLIC_DIR);
-  ensureDir(PUBLIC_STATIC_DIR);
+  ensureDir(SRC_DIR);
 
   if (!fs.existsSync(SERVER_CFG)) {
     if (fs.existsSync(SERVER_CFG_EXAMPLE)) {
@@ -447,6 +465,62 @@ function initConfigs() {
 
 function loadJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+// ---------- Speedrun 模式初始化 ----------
+
+function loadSpeedrunRouting() {
+  let speedrunModule = null;
+
+  // 只有存在 Speedrun 模块时才加载
+  if (fs.existsSync(SPEEDRUN_MODULE_FILE)) {
+    speedrunModule = require(SPEEDRUN_MODULE_FILE);
+  }
+
+  // 没有 run.json，默认使用常规模式
+  if (!fs.existsSync(SPEEDRUN_RUN_CFG)) {
+    return {
+      enabled: false,
+      router: null
+    };
+  }
+
+  // 读取运行模式配置
+  const config = loadJson(SPEEDRUN_RUN_CFG);
+
+  const enabled =
+    config.run === 1 ||
+    config.run === true ||
+    config.run === '1';
+
+  // run = 0，使用常规模式
+  if (!enabled) {
+    return {
+      enabled: false,
+      router: null
+    };
+  }
+
+  // run = 1，但没有 Speedrun 模块
+  if (!speedrunModule) {
+    throw new Error(
+      'Speedrun 模式已启用，但 modules/speedrun.js 不存在'
+    );
+  }
+
+  // 检查模块接口
+  if (
+    typeof speedrunModule.createSpeedrunRouter !== 'function'
+  ) {
+    throw new Error(
+      'modules/speedrun.js 缺少 createSpeedrunRouter() 接口'
+    );
+  }
+
+  return {
+    enabled: true,
+    router: speedrunModule.createSpeedrunRouter()
+  };
 }
 
 function validateConfig(cfg) {
@@ -2502,9 +2576,23 @@ async function cleanupTask(serverCfg) {
 
 // ---------- Express 应用 ----------
 
-function buildApp(serverCfg, roomsData) {
+function buildApp(
+  serverCfg,
+  roomsData,
+  speedrunRouting = {
+    enabled: false,
+    router: null
+  }
+) {
   const app = express();
-  const basePath = normalizeBasePath(serverCfg.server.basePath);
+
+  const runMode = speedrunRouting.enabled === true;
+
+  // Speedrun 模式下，常规程序统一迁移到 /liveclip/
+  const basePath = runMode
+    ? '/liveclip/'
+    : normalizeBasePath(serverCfg.server.basePath);
+
   const router = express.Router();
 
   // ---------- 管理员权限检查 ----------
@@ -2696,14 +2784,6 @@ function buildApp(serverCfg, roomsData) {
     res.sendFile(path.join(PUBLIC_DIR, 'login.html'));
   });
 
-  // 静态资源不要求登录
-  router.use('/static', express.static(PUBLIC_STATIC_DIR));
-
-  // 注意：关掉 extensions 自动补全，让后面的路由精确处理
-  router.use(express.static(PUBLIC_DIR, { 
-    index: false 
-  }));
-
   // ---------- 登录验证中间件 ----------
   router.use((req, res, next) => {
     if (
@@ -2721,7 +2801,6 @@ function buildApp(serverCfg, roomsData) {
     if (
       req.path === '/login' ||
       req.path === '/login.html' ||
-      req.path.startsWith('/static/') ||
       req.path === '/favicon.ico'
     ) {
       return next();
@@ -2748,6 +2827,21 @@ function buildApp(serverCfg, roomsData) {
 
   // ---------- 页面路由 ----------
   
+    // ---------- 公共资源 ----------
+
+  // src 下的所有资源均可直接访问
+  app.use(
+    '/src',
+    express.static(SRC_DIR, {
+      index: false
+    })
+  );
+
+  // 仅公开 timeline.js，不公开整个 modules 目录
+  app.get('/modules/timeline.js', (req, res) => {
+    res.sendFile(TIMELINE_JS);
+  });
+
   // 1. 处理首页
   router.get('/', (req, res) => {
     res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
@@ -3951,7 +4045,38 @@ function buildApp(serverCfg, roomsData) {
     }
   );
 
-  app.use(basePath, router);
+  // ---------- 公共资源 ----------
+
+  // src 下的所有资源均不需要登录
+  app.use(
+    '/src',
+    express.static(SRC_DIR, {
+      index: false
+    })
+  );
+
+  // 只公开 timeline.js，不公开 modules 目录
+  app.get('/modules/timeline.js', (req, res) => {
+    res.sendFile(TIMELINE_JS);
+  });
+
+  // ---------- 主路由挂载 ----------
+
+  if (runMode) {
+
+    // 常规 XIGEMBiliREC 功能统一迁移到 /liveclip
+    app.use('/liveclip', router);
+
+    // 根路径交由 Speedrun 模块接管
+    app.use('/', speedrunRouting.router);
+
+  } else {
+
+    // 常规模式：保持原有路由结构
+    app.use(basePath, router);
+
+  }
+
   return app;
 }
 
@@ -4923,9 +5048,18 @@ function startServer() {
     // 2. 初始化目录和配置文件
     initConfigs();
 
+    // 3. 启动时读取 Speedrun 模式
+    // 仅在这里读取一次，运行期间不再检查
+    const speedrunRouting = loadSpeedrunRouting();
+
     log('INFO', '正在启动 XIGEMBiliREC...');
 
-    // 3. 读取配置
+    log(
+      'INFO',
+      `运行模式：${speedrunRouting.enabled ? 'Speedrun' : '常规'}`
+    );
+
+    // 4. 读取配置
     const serverCfg = loadJson(SERVER_CFG);
     const roomsData = loadJson(ROOMS_CFG);
 
@@ -4937,7 +5071,11 @@ function startServer() {
     }
 
     // 6. 创建 Express 应用
-    const app = buildApp(serverCfg, roomsData);
+    const app = buildApp(
+      serverCfg,
+      roomsData,
+      speedrunRouting
+    );
 
     // 7. 启动 HTTP 服务
     const port = Number(serverCfg.server.port);

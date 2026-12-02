@@ -4,7 +4,7 @@
   <img src="public/logo.png" alt="XIGEMBiliREC Logo" width="200">
 </p>
 
-## Beta 0.3.0
+## Beta 0.5.0
 
 基于 Node.js、Express 和 FFmpeg 的 Bilibili 直播录制与视频切片服务。
 
@@ -14,6 +14,10 @@ XIGEMBiliREC 可以监控指定的 Bilibili 直播间，在主播开播时自动
 
 
 ---
+## 更新说明 (Beta 0.4.0)   --26/11/30 | 15:33
+
+大幅度修改目录。
+
 ## 更新说明 (Beta 0.4.0)   --26/11/30 | 15:33
 
 统一版本管理。
