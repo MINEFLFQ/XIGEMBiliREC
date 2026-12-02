@@ -18,6 +18,26 @@ XIGEMBiliREC 可以监控指定的 Bilibili 直播间，在主播开播时自动
 
 大幅度修改目录。
 
+```text
+XIGEMBiliREC/
+├── modules/
+│   └── timeline.js
+├── public/
+│   ├── index.html
+│   ├── login.html
+│   ├── list.html
+│   ├── video.html
+│   └── admin.html
+├── src/
+│   ├── logo.png
+│   ├── style.css
+│   └── theme.js
+├── config/
+├── user/
+├── package.json
+└── server.js
+```
+
 ## 更新说明 (Beta 0.4.0)   --26/11/30 | 15:33
 
 统一版本管理。
