@@ -1,10 +1,10 @@
 # XIGEMBiliREC
+## Beta 0.5.0
 
+---
 <p align="center">
   <img src="src/logo.png" alt="XIGEMBiliREC Logo" width="200">
 </p>
-
-## Beta 0.5.0
 
 基于 Node.js、Express 和 FFmpeg 的 Bilibili 直播录制与视频切片服务。
 

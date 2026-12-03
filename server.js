@@ -472,12 +472,6 @@ function loadJson(file) {
 // ---------- Speedrun 模式初始化 ----------
 
 function loadSpeedrunRouting() {
-  let speedrunModule = null;
-
-  // 只有存在 Speedrun 模块时才加载
-  if (fs.existsSync(SPEEDRUN_MODULE_FILE)) {
-    speedrunModule = require(SPEEDRUN_MODULE_FILE);
-  }
 
   // 没有 run.json，默认使用常规模式
   if (!fs.existsSync(SPEEDRUN_RUN_CFG)) {
@@ -487,7 +481,7 @@ function loadSpeedrunRouting() {
     };
   }
 
-  // 读取运行模式配置
+  // 首先读取运行模式配置
   const config = loadJson(SPEEDRUN_RUN_CFG);
 
   const enabled =
@@ -495,7 +489,7 @@ function loadSpeedrunRouting() {
     config.run === true ||
     config.run === '1';
 
-  // run = 0，使用常规模式
+  // run != 1，不加载 Speedrun 模块
   if (!enabled) {
     return {
       enabled: false,
@@ -503,12 +497,14 @@ function loadSpeedrunRouting() {
     };
   }
 
-  // run = 1，但没有 Speedrun 模块
-  if (!speedrunModule) {
+  // 只有 run = 1 才加载 Speedrun 模块
+  if (!fs.existsSync(SPEEDRUN_MODULE_FILE)) {
     throw new Error(
       'Speedrun 模式已启用，但 modules/speedrun.js 不存在'
     );
   }
+
+  const speedrunModule = require(SPEEDRUN_MODULE_FILE);
 
   // 检查模块接口
   if (
