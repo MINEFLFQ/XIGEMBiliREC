@@ -1,0 +1,515 @@
+/* ============================================================
+   SCROLL SNAP EFFECT · YIHOU SPEEDRUN
+   ============================================================ */
+
+html {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--nav-height);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* ---------- 全屏区块 ---------- */
+.snap-section {
+  min-height: calc(100vh - var(--nav-height));
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  position: relative;
+  overflow: hidden;
+  padding: 40px 24px;
+  box-sizing: border-box;
+}
+
+/* ---------- 固定大小卡片 ---------- */
+.fixed-card {
+  position: relative;
+  z-index: 2;
+
+  width: 820px;
+  height: 580px;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - var(--nav-height) - 48px);
+
+  padding: 36px;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+
+  /* 入场动画初始状态 */
+  opacity: 0;
+  transform: translateY(48px) scale(0.98);
+  transition:
+    opacity 800ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 800ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fixed-card.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* 卡片上的光晕呼吸 */
+.fixed-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--color-blurple), transparent 40%, var(--color-mint));
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.6;
+  pointer-events: none;
+  animation: borderPulse 4s ease-in-out infinite alternate;
+}
+
+[data-theme="dark"] .fixed-card::before {
+  background: linear-gradient(135deg, var(--color-champagne), transparent 40%, var(--color-mint));
+}
+
+@keyframes borderPulse {
+  0% { opacity: 0.35; }
+  100% { opacity: 0.75; }
+}
+
+/* ---------- 超大号渐变背景文字 ---------- */
+.huge-gradient-bg {
+  position: absolute;
+  font-weight: 900;
+  line-height: 0.8;
+  opacity: 0.15;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+
+  background: linear-gradient(135deg, var(--color-blurple) 0%, var(--color-coral) 60%, var(--color-mint) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  white-space: nowrap;
+  font-family: 'Inter', sans-serif;
+
+  will-change: transform;
+  animation: bgFloat 16s ease-in-out infinite alternate;
+}
+
+[data-theme="dark"] .huge-gradient-bg {
+  background: linear-gradient(135deg, var(--color-champagne) 0%, var(--color-moonlight) 60%, var(--color-mint) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes bgFloat {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(-18px, 18px) rotate(-1.5deg); }
+}
+
+/* ---------- 大圆角头像 ---------- */
+.avatar-link {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  width: 120px;
+  height: 120px;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 400ms ease;
+}
+
+.avatar-link:hover {
+  transform: translateY(-4px) scale(1.04) rotate(-2deg);
+  box-shadow: 0 20px 44px rgba(109, 93, 252, 0.35);
+}
+
+[data-theme="dark"] .avatar-link:hover {
+  box-shadow: 0 20px 44px rgba(228, 184, 99, 0.3);
+}
+
+.avatar-link.top-left {
+  top: 28px;
+  left: 28px;
+}
+
+.avatar-link.top-right {
+  top: 28px;
+  right: 28px;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.avatar-link:hover .avatar-img {
+  transform: scale(1.08);
+}
+
+/* ---------- 卡片内文字区域 ---------- */
+.page1-content {
+  margin-top: 136px; /* 给左上角头像留出空间 */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  z-index: 2;
+}
+
+.page1-content p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--color-text-muted);
+}
+
+.page1-content .display {
+  margin: 0 0 8px;
+  font-size: 34px;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.page1-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+/* ---------- 第二页：自定义外侧滚动条 ---------- */
+.page2-card {
+  padding-bottom: 24px;
+}
+
+.page2-card .heading {
+  margin: 0 0 16px;
+  flex-shrink: 0;
+}
+
+.custom-scroll-area {
+  flex: 1;
+  display: flex;
+  gap: 10px;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* 左侧滚动条轨道 */
+.scroll-track {
+  position: relative;
+  width: 6px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+[data-theme="dark"] .scroll-track {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* 滚动条滑块 */
+.scroll-thumb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  min-height: 30px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--color-blurple), var(--color-coral));
+  box-shadow: 0 0 12px rgba(109, 93, 252, 0.4);
+  transition: transform 80ms linear;
+  will-change: transform, height;
+}
+
+[data-theme="dark"] .scroll-thumb {
+  background: linear-gradient(180deg, var(--color-champagne), var(--color-mint));
+  box-shadow: 0 0 12px rgba(228, 184, 99, 0.35);
+}
+
+/* 真正滚动的内容 */
+.scroll-content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scroll-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* 表格紧凑风格 */
+.wr-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  font-size: 13px;
+}
+
+.wr-table th {
+  text-align: left;
+  padding: 6px 12px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.wr-table td {
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  vertical-align: middle;
+}
+
+[data-theme="light"] .wr-table td {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.wr-table tr td:first-child {
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
+}
+
+.wr-table tr td:last-child {
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.game-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.game-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  object-fit: contain;
+  background: rgba(0, 0, 0, 0.05);
+  flex-shrink: 0;
+}
+
+.wr-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-blurple);
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .wr-time {
+  color: var(--color-champagne);
+}
+
+/* 圆形播放按钮 + CSS 三角 */
+.btn-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--color-blurple);
+  text-decoration: none;
+  transition: transform 200ms ease, background 200ms ease, box-shadow 200ms ease;
+  box-shadow: 0 4px 12px rgba(109, 93, 252, 0.28);
+}
+
+.btn-play:hover {
+  transform: scale(1.12);
+  background: var(--color-coral);
+  box-shadow: 0 6px 16px rgba(255, 107, 107, 0.3);
+}
+
+.btn-play::after {
+  content: '';
+  display: block;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid #fff;
+  margin-left: 3px;
+}
+
+[data-theme="dark"] .btn-play {
+  background: var(--color-champagne);
+  box-shadow: 0 4px 12px rgba(228, 184, 99, 0.2);
+}
+
+[data-theme="dark"] .btn-play:hover {
+  background: var(--color-mint);
+}
+
+[data-theme="dark"] .btn-play::after {
+  border-left-color: var(--color-night-deep);
+}
+
+/* ---------- 第三页：卡片内容居中 ---------- */
+.page3-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  z-index: 2;
+  padding: 0 40px;
+}
+
+.page3-content .heading {
+  margin: 0;
+  font-size: 32px;
+}
+
+.page3-content p {
+  max-width: 420px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 2;
+  color: var(--color-text-muted);
+}
+
+/* ---------- 第四页占位 ---------- */
+#page4 {
+  background: transparent;
+}
+
+/* ---------- 按钮光泽扫过 ---------- */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  transition: left 600ms ease;
+  pointer-events: none;
+}
+
+.btn-primary:hover::before {
+  left: 140%;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .fixed-card {
+    width: calc(100vw - 32px);
+    height: calc(100vh - var(--nav-height) - 48px);
+    padding: 24px;
+  }
+
+  .avatar-link {
+    width: 84px;
+    height: 84px;
+    border-radius: 22px;
+  }
+
+  .avatar-link.top-left,
+  .avatar-link.top-right {
+    top: 20px;
+  }
+
+  .avatar-link.top-left { left: 20px; }
+  .avatar-link.top-right { right: 20px; }
+
+  .page1-content {
+    margin-top: 100px;
+  }
+
+  .page1-content .display {
+    font-size: 26px;
+  }
+
+  .page1-content p {
+    font-size: 13px;
+  }
+
+  .page3-content {
+    padding: 0 12px;
+  }
+
+  .page3-content .heading {
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 560px) {
+  .page1-content {
+    margin-top: 76px;
+  }
+
+  .page1-content .display {
+    font-size: 22px;
+  }
+
+  .page1-actions {
+    flex-direction: column;
+  }
+
+  .page1-actions .btn {
+    width: 100%;
+  }
+
+  .wr-table th,
+  .wr-table td {
+    padding: 8px;
+  }
+
+  .wr-time {
+    font-size: 12px;
+  }
+}
+
+/* ---------- 减少动态 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-snap-type: none;
+  }
+
+  .huge-gradient-bg {
+    animation: none;
+  }
+
+  .fixed-card::before {
+    animation: none;
+  }
+
+  .fixed-card {
+    opacity: 1;
+    transform: none;
+  }
+}
