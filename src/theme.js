@@ -1,5 +1,5 @@
 // ============================================================
-// XIGEMBiliREC STYLE JS 0.4.0
+// XIGEMBiliREC STYLE JS 0.5.0
 // ============================================================
 
 (function () {
@@ -7,11 +7,38 @@
 
   // ---------- BASE 路径 ----------
 
+  // 自动识别应用基础路径：
   // 常规模式：/
+  // 自定义模式：/自定义路径/
   // Speedrun 模式：/liveclip/
-  const BASE = /^\/liveclip(?:\/|$)/.test(window.location.pathname)
-    ? '/liveclip/'
-    : '/';
+  const BASE = (() => {
+    const segments = window.location.pathname
+      .split('/')
+      .filter(Boolean);
+
+    const lastSegment = segments[segments.length - 1] || '';
+
+    const appPageNames = new Set([
+      'login',
+      'login.html',
+      'list',
+      'list.html',
+      'video',
+      'video.html',
+      'admin',
+      'admin.html'
+    ]);
+
+    if (appPageNames.has(lastSegment)) {
+      segments.pop();
+    } else if (lastSegment.endsWith('.html')) {
+      return '/';
+    }
+
+    return segments.length
+      ? `/${segments.join('/')}/`
+      : '/';
+  })();
 
   // ---------- 主题 ----------
   const STORAGE_KEY = 'xigem-theme';
@@ -121,16 +148,54 @@
     applyTheme(resolveTheme());
   }
 
-  function renderFooter() {
+  async function renderFooter() {
     const el = document.querySelector('[data-include="footer"]');
     if (!el) return;
+
     el.outerHTML = `
       <footer class="site-footer">
         <div class="container">
-          <p>XIGEMBiliREC · Beta 0.5.0</p>
+          <p>
+            XIGEMBiliREC ·
+            <span id="appVersion">正在获取版本...</span>
+          </p>
         </div>
       </footer>
     `;
+
+    const versionEl = document.getElementById('appVersion');
+
+    if (!versionEl) return;
+
+    try {
+      const response = await fetch(BASE + 'api/version', {
+        credentials: 'same-origin',
+        cache: 'no-store'
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (
+        typeof data.version !== 'string' ||
+        !data.version
+      ) {
+        throw new Error('版本接口返回数据无效');
+      }
+
+      versionEl.textContent = data.version;
+
+    } catch (e) {
+      versionEl.textContent = '版本信息获取失败';
+
+      console.error(
+        '获取项目版本失败：',
+        e
+      );
+    }
   }
 
   // ---------- 通用 UI：Toast ----------

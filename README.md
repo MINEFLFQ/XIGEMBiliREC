@@ -14,9 +14,15 @@ XIGEMBiliREC 可以监控指定的 Bilibili 直播间，在主播开播时自动
 
 
 ---
-## 更新说明 (Beta 0.4.0)   --26/11/30 | 15:33
+## 更新说明 (Beta 0.5.0)   --26/12/3 | 13:22
 
-大幅度修改目录。
+- 整理项目目录结构，分离 public、static、src 和 modules。
+- 增加 static 公共目录，目录内页面及资源无需登录即可访问。
+- 增加 Speedrun 模式路由兼容，常规功能在 Speedrun 模式下统一挂载至 /liveclip/。
+- 统一前端基础路径识别，支持常规模式、自定义 basePath 和 Speedrun 模式。
+- 增加服务端版本 API，前端页脚自动获取版本号。
+- 修复登录页公共脚本引用路径。
+- 同步项目依赖版本信息。
 
 ```text
 XIGEMBiliREC/

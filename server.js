@@ -1,5 +1,5 @@
 // ============================================================
-// XIGEMBiliREC JS Beta 0.5.0
+// XIGEMBiliREC JS Beta 0.5.0rc1
 // 依赖：express, axios
 // 启动：node server.js
 // ============================================================
@@ -7,7 +7,7 @@
 // ---------- 项目版本 ----------
 const VERSION_CHANNEL = 'Beta';
 const VERSION_NUMBER = '0.5.0';
-const VERSION_PRERELEASE = '';
+const VERSION_PRERELEASE = 'rc1';
 
 const APP_VERSION =
   `${VERSION_CHANNEL ? VERSION_CHANNEL + ' ' : ''}${VERSION_NUMBER}${VERSION_PRERELEASE}`;
@@ -26,6 +26,7 @@ const ROOT = __dirname;
 const CONFIG_DIR = path.join(ROOT, 'config');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const SRC_DIR = path.join(ROOT, 'src');
+const STATIC_DIR = path.join(ROOT, 'static');
 const MODULES_DIR = path.join(ROOT, 'modules');
 const USER_DIR = path.join(ROOT, 'user');
 
@@ -399,6 +400,7 @@ function initConfigs() {
 
   ensureDir(PUBLIC_DIR);
   ensureDir(SRC_DIR);
+  ensureDir(STATIC_DIR);
 
   if (!fs.existsSync(SERVER_CFG)) {
     if (fs.existsSync(SERVER_CFG_EXAMPLE)) {
@@ -519,9 +521,9 @@ function loadSpeedrunRouting() {
 
   const speedrunRouter = speedrunModule.createSpeedrunRouter();
 
-  if (!speedrunRouter) {
+  if (typeof speedrunRouter !== 'function') {
     throw new Error(
-      'modules/speedrun.js 的 createSpeedrunRouter() 未返回有效 Router'
+      'modules/speedrun.js 的 createSpeedrunRouter() 未返回有效 Express Router'
     );
   }
 
@@ -4048,7 +4050,15 @@ function buildApp(
     })
   );
 
-  // 只公开 timeline.js，不公开 modules 目录
+  // static 下的所有页面和资源均不需要登录
+  app.use(
+    '/static',
+    express.static(STATIC_DIR, {
+      index: false
+    })
+  );
+
+  // 只公开 timeline.js，不公开整个 modules 目录
   app.get('/modules/timeline.js', (req, res) => {
     res.sendFile(TIMELINE_JS);
   });
