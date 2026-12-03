@@ -250,6 +250,14 @@
     return data;
   }
 
+  // ---------- 页面链接路径 ----------
+  function applyBasePaths() {
+    document.querySelectorAll('[data-app-path]').forEach(el => {
+      const target = el.getAttribute('data-app-path') || '';
+      el.setAttribute('href', BASE + target.replace(/^\/+/, ''));
+    });
+  }
+
   // ---------- 启动 ----------
   function boot() {
     applyBasePaths();
