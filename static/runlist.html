@@ -225,33 +225,58 @@
       align-items: center;
       gap: 15px;
 
-      padding: 0 18px 12px;
-      border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+      min-height: 54px;
+      padding: 8px 18px;
+
+      border: 1px solid rgba(128, 128, 128, 0.12);
+      border-radius: 17px;
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    [data-theme="dark"] .runlist-head {
+      background: rgba(255, 255, 255, 0.035);
+      border-color: rgba(255, 255, 255, 0.07);
     }
 
     .runlist-head-cell {
+      min-width: 0;
       color: var(--color-text-muted);
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
     }
 
     .runlist-head-cell button {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 0;
+      gap: 9px;
 
-      border: 0;
-      border-radius: 0;
-      background: transparent !important;
+      padding: 5px 0;
+
+      border: none !important;
+      outline: none !important;
+      border-radius: 0 !important;
+      background: none !important;
       box-shadow: none !important;
+      appearance: none;
+      -webkit-appearance: none;
 
-      color: inherit;
-      font: inherit;
+      color: var(--color-text);
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 800;
       letter-spacing: inherit;
+
       cursor: pointer;
+    }
+
+    .runlist-head-cell button:focus,
+    .runlist-head-cell button:focus-visible,
+    .runlist-head-cell button:active {
+      border: none !important;
+      outline: none !important;
+      background: none !important;
+      box-shadow: none !important;
     }
 
     .runlist-head-cell button:hover {
@@ -272,14 +297,42 @@
     }
 
     .sort-arrow {
-      opacity: 0.4;
-      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
+      width: 23px;
+      height: 23px;
+      flex-shrink: 0;
+
+      border: 1px solid rgba(128, 128, 128, 0.16);
+      border-radius: 50%;
+      background: var(--surface-base);
+
+      color: var(--color-text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+
+      opacity: 0.8;
+      transition:
+        background 180ms ease,
+        color 180ms ease,
+        opacity 180ms ease;
     }
 
     .active .sort-arrow {
+      background: var(--color-blurple);
+      border-color: transparent;
+      color: white;
       opacity: 1;
     }
 
+    [data-theme="dark"] .active .sort-arrow {
+      background: var(--color-champagne);
+      color: #292929;
+    }
+    
     /* ========================================================
        成绩行
        ======================================================== */
@@ -1672,7 +1725,7 @@
               `服务器响应：${errorText.slice(0, 300)}`
             );
           }
-          
+
           try {
             data = await response.json();
           } catch (error) {
