@@ -456,6 +456,131 @@ async function getPersonalBests(userId, gameId) {
   return allRuns;
 }
 
+
+// ============================================================
+// 7.1 获取用户的全部历史成绩
+// ============================================================
+
+async function getUserRuns(userId, gameId) {
+  if (!userId || !gameId) {
+    throw new Error(
+      '获取历史成绩失败：userId 或 gameId 为空'
+    );
+  }
+
+  const allRuns = [];
+
+  let offset = 0;
+
+  while (offset < MAX_RUNS) {
+    console.log(
+      `[Speedrun] 正在获取历史成绩：game=${gameId}，offset=${offset}`
+    );
+
+    const result = await apiGet(
+      '/runs',
+      {
+        user: userId,
+        game: gameId,
+        max: API_PAGE_SIZE,
+        offset
+      }
+    );
+
+    if (!Array.isArray(result.data)) {
+      throw new Error(
+        `历史成绩接口返回格式错误：game=${gameId}`
+      );
+    }
+
+    const runs = result.data;
+
+    allRuns.push(...runs);
+
+    console.log(
+      `[Speedrun] 历史成绩本页获取 ${runs.length} 条，累计 ${allRuns.length} 条`
+    );
+
+    if (runs.length < API_PAGE_SIZE) {
+      break;
+    }
+
+    offset += runs.length;
+
+    if (offset >= MAX_RUNS) {
+      console.warn(
+        `[Speedrun] ${gameId} 历史成绩达到最大分页限制 ${MAX_RUNS}，可能存在未获取的记录`
+      );
+
+      break;
+    }
+  }
+
+  console.log(
+    `[Speedrun] 历史成绩获取完成：game=${gameId}，总计 ${allRuns.length} 条`
+  );
+
+  return allRuns;
+}
+
+// ============================================================
+// 7.2 获取游戏的完整分类列表
+// ============================================================
+
+async function getGameCategories(gameId) {
+  if (!gameId) {
+    throw new Error('获取游戏分类失败：gameId 为空');
+  }
+
+  const allCategories = [];
+
+  let offset = 0;
+
+  while (offset < MAX_RUNS) {
+    console.log(
+      `[Speedrun] 正在获取游戏分类：game=${gameId}，offset=${offset}`
+    );
+
+    const result = await apiGet(
+      `/games/${encodeURIComponent(gameId)}/categories`,
+      {
+        max: API_PAGE_SIZE,
+        offset
+      }
+    );
+
+    if (!Array.isArray(result.data)) {
+      throw new Error(
+        `游戏分类接口返回格式错误：game=${gameId}`
+      );
+    }
+
+    const categories = result.data;
+
+    allCategories.push(...categories);
+
+    console.log(
+      `[Speedrun] 分类本页获取 ${categories.length} 个，累计 ${allCategories.length} 个`
+    );
+
+    if (categories.length < API_PAGE_SIZE) {
+      break;
+    }
+
+    offset += categories.length;
+
+    if (offset >= MAX_RUNS) {
+      console.warn(
+        `[Speedrun] ${gameId} 分类达到最大分页限制 ${MAX_RUNS}`
+      );
+
+      break;
+    }
+  }
+
+  return allCategories;
+}
+
 // ============================================================
 // 8. 获取分类变量
 // ============================================================
@@ -871,170 +996,141 @@ function normalizeRun(item, category, variables) {
 // ============================================================
 
 
+
 async function getGameRuns(gameConfig, userId) {
   const game = await findGame(gameConfig.searchName);
 
-  const personalBests = await getPersonalBests(
-    userId,
-    game.id
-  );
-
-  console.log(
-    `[Speedrun] ${gameConfig.name}：取得个人最佳 ${personalBests.length} 条`
-  );
-
   // ========================================================
-  // 解析分类 ID
+  // 获取历史成绩、完整分类和个人最佳排名
   // ========================================================
 
-  const categoryIds = [
-    ...new Set(
-      personalBests
-        .map(item => {
-          const category = item.category;
-          const run = item.run || {};
+  const [
+    allRuns,
+    allCategories,
+    personalBests
+  ] = await Promise.all([
+    getUserRuns(
+      userId,
+      game.id
+    ),
 
-          if (
-            category &&
-            typeof category === 'object' &&
-            category.id
-          ) {
-            return category.id;
-          }
+    getGameCategories(
+      game.id
+    ),
 
-          if (typeof category === 'string') {
-            return category;
-          }
-
-          return run.category || null;
-        })
-        .filter(Boolean)
-    )
-  ];
-
-  console.log(
-    `[Speedrun] ${gameConfig.name}：发现 ${categoryIds.length} 个分类`
-  );
-
-  // ========================================================
-  // 获取完整分类信息
-  // ========================================================
-
-  const categoryResults = await runWithConcurrency(
-    categoryIds,
-    VARIABLE_CONCURRENCY,
-    async categoryId => {
-      try {
-        const result = await apiGet(
-          `/categories/${encodeURIComponent(categoryId)}`
-        );
-
-        const category = result.data;
-
-        if (
-          !category ||
-          !category.id ||
-          !category.type
-        ) {
-          throw new Error('分类详情缺少 id 或 type');
-        }
-
-        return category;
-
-      } catch (error) {
-        console.error(
-          `[Speedrun] 分类详情获取失败：${categoryId}，${error.message}`
-        );
-
-        return null;
-      }
-    }
-  );
-
-  const categoryMap = new Map();
-
-  for (const category of categoryResults) {
-    if (category) {
-      categoryMap.set(
-        category.id,
-        category
+    // PB 只用于补充当前个人最佳成绩的排名
+    getPersonalBests(
+      userId,
+      game.id
+    ).catch(error => {
+      console.error(
+        `[Speedrun] ${gameConfig.name}：获取个人最佳排名失败：${error.message}`
       );
+
+      return [];
+    })
+  ]);
+
+  console.log(
+    `[Speedrun] ${gameConfig.name}：历史成绩 ${allRuns.length} 条，游戏分类 ${allCategories.length} 个，个人最佳 ${personalBests.length} 条`
+  );
+
+  // ========================================================
+  // 建立个人最佳成绩排名映射
+  // ========================================================
+
+  const personalBestRankMap = new Map();
+
+  for (const item of personalBests) {
+    const run = item.run || {};
+
+    if (!run.id) {
+      continue;
     }
+
+    personalBestRankMap.set(
+      run.id,
+      item.place ?? null
+    );
   }
 
   // ========================================================
-  // 将分类详情重新关联到成绩
+  // 只保留 Full Game 分类
   // ========================================================
 
-  const fullGameRuns = [];
+  const fullGameCategories = allCategories.filter(category => {
+    return (
+      category &&
+      category.id &&
+      category.type === 'per-game'
+    );
+  });
 
-  for (const item of personalBests) {
-    const originalCategory = item.category;
-    const run = item.run || {};
+  console.log(
+    `[Speedrun] ${gameConfig.name}：完整 Full Game 分类 ${fullGameCategories.length} 个`
+  );
 
-    const categoryId =
-      (
-        originalCategory &&
-        typeof originalCategory === 'object'
-          ? originalCategory.id
-          : null
-      ) ||
-      (
-        typeof originalCategory === 'string'
-          ? originalCategory
-          : null
-      ) ||
-      run.category;
+  // ========================================================
+  // 建立分类映射
+  // ========================================================
+
+  const categoryMap = new Map();
+
+  for (const category of fullGameCategories) {
+    categoryMap.set(
+      category.id,
+      category
+    );
+  }
+
+  // ========================================================
+  // 将全部历史成绩归入对应分类
+  // ========================================================
+
+  const categoryRunsMap = new Map();
+
+  for (const category of fullGameCategories) {
+    categoryRunsMap.set(
+      category.id,
+      []
+    );
+  }
+
+  let unmatchedRuns = 0;
+
+  for (const run of allRuns) {
+    const categoryId = run.category;
 
     const category = categoryMap.get(categoryId);
 
     if (!category) {
-      console.warn(
-        `[Speedrun] 无法解析成绩分类：${categoryId || 'unknown'}`
-      );
+      unmatchedRuns++;
 
       continue;
     }
 
-    if (category.type !== 'per-game') {
-      continue;
-    }
-
-    fullGameRuns.push({
-      ...item,
-      category
-    });
+    categoryRunsMap.get(categoryId).push(run);
   }
 
-  console.log(
-    `[Speedrun] ${gameConfig.name}：Full Game 成绩 ${fullGameRuns.length} 条`
-  );
-
-  // ========================================================
-  // 按分类整理成绩
-  // ========================================================
-
-  const categoryMapForRuns = new Map();
-
-  for (const item of fullGameRuns) {
-    const category = item.category;
-
-    if (!categoryMapForRuns.has(category.id)) {
-      categoryMapForRuns.set(category.id, {
-        category,
-        items: []
-      });
-    }
-
-    categoryMapForRuns.get(category.id).items.push(item);
+  if (unmatchedRuns > 0) {
+    console.warn(
+      `[Speedrun] ${gameConfig.name}：有 ${unmatchedRuns} 条成绩不属于已获取的 Full Game 分类，已跳过`
+    );
   }
 
-  const categoryEntries = Array.from(
-    categoryMapForRuns.values()
-  );
+  // ========================================================
+  // 生成分类处理列表
+  // ========================================================
+
+  const categoryEntries = fullGameCategories.map(category => {
+    return {
+      category,
+      items: categoryRunsMap.get(category.id) || []
+    };
+  });
 
   // ========================================================
-  // 获取分类变量
+  // 获取所有 Full Game 分类的变量
   // ========================================================
 
   const variableResults = await runWithConcurrency(
@@ -1069,38 +1165,71 @@ async function getGameRuns(gameConfig, userId) {
   ) {
     const entry = categoryEntries[index];
 
+    const category = entry.category;
+
     const variables = variableResults[index];
 
-    const runs = entry.items.map(item => {
+    const runs = entry.items.map(run => {
       return normalizeRun(
-        item,
-        entry.category,
+        {
+          run,
+
+          // 历史成绩本身没有排行榜名次
+          // 只有当前 PB 才能从 PB 接口获得排名
+          place: personalBestRankMap.get(run.id) ?? null
+        },
+        category,
         variables
       );
     });
 
+    // 当前有排名的 PB 优先，其余历史记录按提交时间倒序
     runs.sort((a, b) => {
-      if (a.Rank === null) return 1;
+      if (a.Rank !== null && b.Rank === null) {
+        return -1;
+      }
 
-      if (b.Rank === null) return -1;
+      if (a.Rank === null && b.Rank !== null) {
+        return 1;
+      }
 
-      return a.Rank - b.Rank;
+      if (
+        a.Rank !== null &&
+        b.Rank !== null &&
+        a.Rank !== b.Rank
+      ) {
+        return a.Rank - b.Rank;
+      }
+
+      const timeA = a.submitted
+        ? new Date(a.submitted).getTime()
+        : 0;
+
+      const timeB = b.submitted
+        ? new Date(b.submitted).getTime()
+        : 0;
+
+      return timeB - timeA;
     });
 
     categories.push({
-      id: entry.category.id,
+      id: category.id,
 
-      name: entry.category.name,
+      name: category.name,
 
-      type: entry.category.type,
+      type: category.type,
 
-      weblink: entry.category.weblink || '',
+      weblink: category.weblink || '',
 
       variables,
 
       runs
     });
   }
+
+  // ========================================================
+  // 统计结果
+  // ========================================================
 
   const totalRuns = categories.reduce(
     (total, category) => {
@@ -1110,7 +1239,7 @@ async function getGameRuns(gameConfig, userId) {
   );
 
   console.log(
-    `[Speedrun] ${gameConfig.name}：最终整理 ${categories.length} 个分类，${totalRuns} 条成绩`
+    `[Speedrun] ${gameConfig.name}：最终整理 ${categories.length} 个 Full Game 分类，${totalRuns} 条历史成绩`
   );
 
   return {

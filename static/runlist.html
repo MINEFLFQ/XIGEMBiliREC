@@ -1,0 +1,2250 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>速通记录 · 猴几切片组</title>
+
+  <link rel="stylesheet" href="/src/style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="icon" type="image/png" href="/src/speedrun/logo.png">
+
+  <script>
+    (function () {
+      try {
+        const theme = localStorage.getItem('xigem-theme');
+        document.documentElement.setAttribute(
+          'data-theme',
+          theme === 'dark' ? 'dark' : 'light'
+        );
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+
+  <style>
+    /* ========================================================
+       页面整体
+       ======================================================== */
+
+    body {
+      overflow-x: hidden;
+    }
+
+    .runlist-main {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 48px 28px 72px;
+      flex: 1;
+    }
+
+    .runlist-background {
+      position: absolute;
+      top: 30px;
+      right: 4%;
+      z-index: -1;
+      font-size: clamp(100px, 18vw, 260px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.08em;
+      opacity: 0.10;
+      pointer-events: none;
+      user-select: none;
+      background: linear-gradient(
+        135deg,
+        var(--color-blurple),
+        var(--color-coral),
+        var(--color-mint)
+      );
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    [data-theme="dark"] .runlist-background {
+      background: linear-gradient(
+        135deg,
+        var(--color-champagne),
+        var(--color-moonlight),
+        var(--color-mint)
+      );
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* ========================================================
+       页面标题
+       ======================================================== */
+
+    .runlist-heading {
+      position: relative;
+      margin-bottom: 28px;
+    }
+
+    .runlist-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: var(--color-text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .runlist-eyebrow::before {
+      content: '';
+      width: 22px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--color-blurple);
+    }
+
+    [data-theme="dark"] .runlist-eyebrow::before {
+      background: var(--color-champagne);
+    }
+
+    .runlist-title {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 44px);
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    .runlist-description {
+      margin: 12px 0 0;
+      max-width: 720px;
+      color: var(--color-text-muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    /* ========================================================
+       统计卡片
+       ======================================================== */
+
+    .runlist-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .runlist-stat {
+      min-width: 0;
+      padding: 20px 22px;
+      border-radius: 20px;
+      background: var(--surface-raised);
+      box-shadow: var(--shadow-raised);
+      -webkit-backdrop-filter: var(--glass-blur-strong);
+      backdrop-filter: var(--glass-blur-strong);
+      transition:
+        transform 250ms ease,
+        box-shadow 250ms ease;
+    }
+
+    .runlist-stat:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-raised-hover);
+    }
+
+    .runlist-stat-label {
+      margin-bottom: 10px;
+      color: var(--color-text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.10em;
+    }
+
+    .runlist-stat-value {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .runlist-stat-meta {
+      margin-top: 7px;
+      color: var(--color-text-muted);
+      font-size: 11px;
+    }
+
+    /* ========================================================
+       数据说明
+       ======================================================== */
+
+    .runlist-notice {
+      display: none;
+      margin-bottom: 20px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: rgba(109, 93, 252, 0.08);
+      border: 1px solid rgba(109, 93, 252, 0.18);
+      color: var(--color-text-muted);
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    [data-theme="dark"] .runlist-notice {
+      background: rgba(228, 184, 99, 0.08);
+      border-color: rgba(228, 184, 99, 0.18);
+    }
+
+    .runlist-notice.visible {
+      display: block;
+    }
+
+    .runlist-notice.error {
+      background: rgba(255, 107, 107, 0.08);
+      border-color: rgba(255, 107, 107, 0.25);
+    }
+
+    /* ========================================================
+       主列表卡片
+       ======================================================== */
+
+    .runlist-card {
+      position: relative;
+      padding: 26px 28px 22px;
+      overflow: hidden;
+    }
+
+    .runlist-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .runlist-card-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 600;
+    }
+
+    .runlist-card-subtitle {
+      margin-top: 5px;
+      color: var(--color-text-muted);
+      font-size: 12px;
+    }
+
+    .runlist-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--surface-base);
+      color: var(--color-text-muted);
+      font-size: 12px;
+      white-space: nowrap;
+      box-shadow: var(--shadow-raised);
+    }
+
+    .runlist-count strong {
+      color: var(--color-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ========================================================
+       排序提示
+       ======================================================== */
+
+    .runlist-sort-hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      color: var(--color-text-muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .runlist-sort-hint-icon {
+      flex-shrink: 0;
+      color: var(--color-blurple);
+      font-size: 15px;
+    }
+
+    [data-theme="dark"] .runlist-sort-hint-icon {
+      color: var(--color-champagne);
+    }
+
+    /* ========================================================
+       表格
+       ======================================================== */
+
+    .runlist-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: visible;
+      border-radius: 16px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .runlist-table {
+      width: 100%;
+      min-width: 850px;
+      border-collapse: separate;
+      border-spacing: 0 7px;
+      font-size: 13px;
+    }
+
+    .runlist-table th {
+      padding: 9px 13px;
+      color: var(--color-text-muted);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .runlist-sort-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 3px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      box-shadow: none !important;
+      font: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+      transition: color 180ms ease;
+    }
+
+    .runlist-sort-button:hover {
+      color: var(--color-blurple);
+      transform: none;
+      background: transparent;
+    }
+
+    [data-theme="dark"] .runlist-sort-button:hover {
+      color: var(--color-champagne);
+    }
+
+    .runlist-sort-button.active {
+      color: var(--color-blurple);
+    }
+
+    [data-theme="dark"] .runlist-sort-button.active {
+      color: var(--color-champagne);
+    }
+
+    .sort-indicator {
+      display: inline-block;
+      width: 10px;
+      font-size: 12px;
+      opacity: 0.35;
+    }
+
+    .runlist-sort-button.active .sort-indicator {
+      opacity: 1;
+    }
+
+    .runlist-table td {
+      padding: 13px;
+      vertical-align: middle;
+      background: rgba(255, 255, 255, 0.04);
+      border-top: 1px solid transparent;
+      border-bottom: 1px solid transparent;
+    }
+
+    [data-theme="light"] .runlist-table td {
+      background: rgba(255, 255, 255, 0.52);
+    }
+
+    .runlist-table tbody tr {
+      transition: transform 180ms ease;
+    }
+
+    .runlist-table tbody tr:hover {
+      transform: translateY(-2px);
+    }
+
+    .runlist-table tbody tr:hover td {
+      background: rgba(109, 93, 252, 0.08);
+    }
+
+    [data-theme="dark"] .runlist-table tbody tr:hover td {
+      background: rgba(228, 184, 99, 0.08);
+    }
+
+    .runlist-table tr td:first-child {
+      border-top-left-radius: 12px;
+      border-bottom-left-radius: 12px;
+    }
+
+    .runlist-table tr td:last-child {
+      border-top-right-radius: 12px;
+      border-bottom-right-radius: 12px;
+    }
+
+    .runlist-table tr.current-wr td:first-child {
+      border-left: 3px solid var(--color-mint);
+    }
+
+    .runlist-table tr.personal-pb td:first-child {
+      border-left: 3px solid var(--color-blurple);
+    }
+
+    [data-theme="dark"] .runlist-table tr.personal-pb td:first-child {
+      border-left-color: var(--color-champagne);
+    }
+
+    /* ========================================================
+       游戏与分类
+       ======================================================== */
+
+    .runlist-game-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 190px;
+    }
+
+    .runlist-game-icon {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      object-fit: contain;
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .runlist-game-info {
+      min-width: 0;
+    }
+
+    .runlist-game-name {
+      display: block;
+      color: var(--color-text);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .runlist-category-name {
+      display: block;
+      margin-top: 3px;
+      color: var(--color-text-muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .runlist-subcategory {
+      display: inline-block;
+      margin-top: 4px;
+      color: var(--color-text-muted);
+      font-size: 10px;
+    }
+
+    /* ========================================================
+       纪录标记
+       ======================================================== */
+
+    .record-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+
+    .record-badge.current {
+      color: #087e70;
+      background: rgba(78, 205, 196, 0.16);
+      border: 1px solid rgba(78, 205, 196, 0.35);
+    }
+
+    .record-badge.personal {
+      color: var(--color-blurple);
+      background: rgba(109, 93, 252, 0.10);
+      border: 1px solid rgba(109, 93, 252, 0.20);
+    }
+
+    [data-theme="dark"] .record-badge.personal {
+      color: var(--color-champagne);
+      background: rgba(228, 184, 99, 0.10);
+      border-color: rgba(228, 184, 99, 0.22);
+    }
+
+    .record-badge.none {
+      color: var(--color-text-muted);
+      background: var(--surface-base);
+      opacity: 0.8;
+    }
+
+    /* ========================================================
+       时间与排名
+       ======================================================== */
+
+    .runlist-time {
+      color: var(--color-blurple);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    [data-theme="dark"] .runlist-time {
+      color: var(--color-champagne);
+    }
+
+    .runlist-rank {
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .runlist-rank.first {
+      color: #d49b25;
+    }
+
+    .runlist-rank.other {
+      color: var(--color-text);
+    }
+
+    .runlist-date {
+      color: var(--color-text-muted);
+      font-size: 11px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ========================================================
+       审核状态
+       ======================================================== */
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .status-verified {
+      color: #16856f;
+      background: rgba(78, 205, 196, 0.12);
+    }
+
+    .status-rejected {
+      color: #dc5555;
+      background: rgba(255, 107, 107, 0.12);
+    }
+
+    .status-new {
+      color: var(--color-blurple);
+      background: rgba(109, 93, 252, 0.10);
+    }
+
+    [data-theme="dark"] .status-new {
+      color: var(--color-champagne);
+      background: rgba(228, 184, 99, 0.10);
+    }
+
+    .status-unknown {
+      color: var(--color-text-muted);
+      background: var(--surface-base);
+    }
+
+    /* ========================================================
+       视频按钮
+       ======================================================== */
+
+    .runlist-video-cell {
+      text-align: center;
+    }
+
+    .runlist-play {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 31px;
+      height: 31px;
+      border-radius: 50%;
+      background: var(--color-blurple);
+      box-shadow: 0 4px 12px rgba(109, 93, 252, 0.25);
+      text-decoration: none;
+      transition:
+        transform 180ms ease,
+        background 180ms ease;
+    }
+
+    .runlist-play:hover {
+      transform: scale(1.12);
+      background: var(--color-coral);
+    }
+
+    .runlist-play::after {
+      content: '';
+      width: 0;
+      height: 0;
+      margin-left: 3px;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 8px solid #fff;
+    }
+
+    [data-theme="dark"] .runlist-play {
+      background: var(--color-champagne);
+    }
+
+    [data-theme="dark"] .runlist-play::after {
+      border-left-color: var(--color-night-deep);
+    }
+
+    /* ========================================================
+       加载与空状态
+       ======================================================== */
+
+    .runlist-state {
+      padding: 65px 20px;
+      text-align: center;
+      color: var(--color-text-muted);
+    }
+
+    .runlist-state-icon {
+      margin-bottom: 16px;
+      font-size: 34px;
+      opacity: 0.65;
+    }
+
+    .runlist-state-title {
+      margin-bottom: 8px;
+      color: var(--color-text);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .runlist-state-description {
+      font-size: 12px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .runlist-loading-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin: 0 3px;
+      border-radius: 50%;
+      background: var(--color-blurple);
+      animation: loadingPulse 1.2s ease-in-out infinite;
+    }
+
+    .runlist-loading-dot:nth-child(2) {
+      animation-delay: 150ms;
+    }
+
+    .runlist-loading-dot:nth-child(3) {
+      animation-delay: 300ms;
+    }
+
+    @keyframes loadingPulse {
+      0%, 80%, 100% {
+        opacity: 0.25;
+        transform: scale(0.7);
+      }
+      40% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* ========================================================
+       说明区域
+       ======================================================== */
+
+    .runlist-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 22px;
+      margin-top: 20px;
+      padding: 17px 20px;
+      border-radius: 15px;
+      background: var(--surface-raised);
+      box-shadow: var(--shadow-raised);
+      color: var(--color-text-muted);
+      font-size: 11px;
+    }
+
+    .runlist-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .runlist-legend-dot {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      border-radius: 50%;
+    }
+
+    .runlist-legend-dot.current {
+      background: var(--color-mint);
+    }
+
+    .runlist-legend-dot.personal {
+      background: var(--color-blurple);
+    }
+
+    .runlist-legend-dot.normal {
+      background: var(--color-text-muted);
+    }
+
+    /* ========================================================
+       页脚
+       ======================================================== */
+
+    .runlist-footer {
+      padding: 28px 24px 34px;
+      color: var(--color-text-muted);
+      font-size: 12px;
+    }
+
+    .runlist-footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      max-width: 1380px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+
+    .runlist-footer a {
+      color: var(--color-text-muted);
+      text-decoration: none;
+    }
+
+    .runlist-footer a:hover {
+      color: var(--color-blurple);
+    }
+
+    /* ========================================================
+       响应式
+       ======================================================== */
+
+    @media (max-width: 900px) {
+      .runlist-main {
+        padding: 36px 20px 56px;
+      }
+
+      .runlist-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .runlist-card {
+        padding: 22px 18px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .runlist-main {
+        padding: 28px 14px 42px;
+      }
+
+      .runlist-stats {
+        gap: 11px;
+      }
+
+      .runlist-stat {
+        padding: 16px;
+        border-radius: 16px;
+      }
+
+      .runlist-stat-value {
+        font-size: 25px;
+      }
+
+      .runlist-card {
+        padding: 19px 13px;
+        border-radius: 18px;
+      }
+
+      .runlist-card-header {
+        align-items: flex-start;
+      }
+
+      .runlist-title {
+        font-size: 30px;
+      }
+
+      .runlist-description {
+        font-size: 13px;
+      }
+
+      .runlist-legend {
+        gap: 10px 16px;
+        padding: 14px;
+      }
+
+      .runlist-footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ======================================================
+       页眉
+       ====================================================== -->
+
+  <header class="site-header">
+    <div class="container">
+
+      <a class="brand" href="/">
+        <img
+          class="brand-logo"
+          src="/src/speedrun/logo.png"
+          alt="猴几切片组"
+          onerror="this.style.display='none'"
+        >
+        <span>猴几切片组</span>
+      </a>
+
+      <nav>
+        <a href="/#page1">主页</a>
+        <a href="/#page2">现有世界纪录</a>
+        <a href="/runlist" class="active">速通记录</a>
+      </nav>
+
+      <div class="header-right">
+        <button
+          class="theme-toggle"
+          id="themeToggle"
+          type="button"
+          aria-label="切换主题"
+        >☾</button>
+      </div>
+
+    </div>
+  </header>
+
+
+  <!-- ======================================================
+       页面主体
+       ====================================================== -->
+
+  <main class="runlist-main">
+
+    <div class="runlist-background">RUNS</div>
+
+    <!-- 页面标题 -->
+
+    <section class="runlist-heading">
+
+      <div class="runlist-eyebrow">
+        YIHOU SPEEDRUN ARCHIVE
+      </div>
+
+      <h1 class="runlist-title">
+        速通记录
+      </h1>
+
+      <p class="runlist-description">
+        翼侯大人的 Speedrun.com 历史成绩档案。
+        收录游戏、分类、成绩、世界排名与提交时间，
+        记录每一次突破。
+      </p>
+
+    </section>
+
+
+    <!-- 统计数据 -->
+
+    <section class="runlist-stats">
+
+      <div class="runlist-stat">
+        <div class="runlist-stat-label">TOTAL RUNS</div>
+        <div class="runlist-stat-value" id="statRuns">—</div>
+        <div class="runlist-stat-meta">历史成绩总数</div>
+      </div>
+
+      <div class="runlist-stat">
+        <div class="runlist-stat-label">PERSONAL PB</div>
+        <div class="runlist-stat-value" id="statPB">—</div>
+        <div class="runlist-stat-meta">个人最佳突破次数</div>
+      </div>
+
+      <div class="runlist-stat">
+        <div class="runlist-stat-label">WORLD RECORD</div>
+        <div class="runlist-stat-value" id="statWR">—</div>
+        <div class="runlist-stat-meta">当前世界纪录数量</div>
+      </div>
+
+      <div class="runlist-stat">
+        <div class="runlist-stat-label">GAMES</div>
+        <div class="runlist-stat-value" id="statGames">—</div>
+        <div class="runlist-stat-meta">收录游戏数量</div>
+      </div>
+
+    </section>
+
+
+    <!-- 数据提示 -->
+
+    <div
+      class="runlist-notice"
+      id="runlistNotice"
+      role="status"
+    ></div>
+
+
+    <!-- 成绩列表 -->
+
+    <section class="card card-static runlist-card">
+
+      <div class="runlist-card-header">
+
+        <div>
+          <h2 class="runlist-card-title">
+            全部成绩
+          </h2>
+
+          <div class="runlist-card-subtitle">
+            点击表头可以切换排序字段与排列方向
+          </div>
+        </div>
+
+        <div class="runlist-count">
+          共 <strong id="runCount">0</strong> 条记录
+        </div>
+
+      </div>
+
+
+      <div class="runlist-sort-hint">
+        <span class="runlist-sort-hint-icon">↕</span>
+        <span id="sortDescription">
+          默认排序：个人 PB → 世界排名 → 上传时间
+        </span>
+      </div>
+
+
+      <div class="runlist-table-wrap">
+
+        <table class="runlist-table">
+
+          <thead>
+            <tr>
+
+              <th>
+                <button
+                  class="runlist-sort-button"
+                  type="button"
+                  data-sort="record"
+                >
+                  纪录
+                  <span class="sort-indicator">↕</span>
+                </button>
+              </th>
+
+              <th>
+                <button
+                  class="runlist-sort-button"
+                  type="button"
+                  data-sort="game"
+                >
+                  游戏 / 分类
+                  <span class="sort-indicator">↕</span>
+                </button>
+              </th>
+
+              <th>
+                <button
+                  class="runlist-sort-button"
+                  type="button"
+                  data-sort="time"
+                >
+                  成绩时间
+                  <span class="sort-indicator">↕</span>
+                </button>
+              </th>
+
+              <th>
+                <button
+                  class="runlist-sort-button"
+                  type="button"
+                  data-sort="rank"
+                >
+                  世界排名
+                  <span class="sort-indicator">↕</span>
+                </button>
+              </th>
+
+              <th>
+                <button
+                  class="runlist-sort-button"
+                  type="button"
+                  data-sort="submitted"
+                >
+                  上传时间
+                  <span class="sort-indicator">↕</span>
+                </button>
+              </th>
+
+              <th>
+                <button
+                  class="runlist-sort-button"
+                  type="button"
+                  data-sort="status"
+                >
+                  审核状态
+                  <span class="sort-indicator">↕</span>
+                </button>
+              </th>
+
+              <th style="text-align:center;">
+                视频
+              </th>
+
+            </tr>
+          </thead>
+
+
+          <tbody id="runlistTableBody">
+
+            <tr>
+              <td colspan="7">
+
+                <div class="runlist-state">
+
+                  <div>
+                    <span class="runlist-loading-dot"></span>
+                    <span class="runlist-loading-dot"></span>
+                    <span class="runlist-loading-dot"></span>
+                  </div>
+
+                  <div class="runlist-state-title">
+                    正在获取 Speedrun.com 数据
+                  </div>
+
+                  <div class="runlist-state-description">
+                    正在加载历史成绩，请稍候……
+                  </div>
+
+                </div>
+
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <!-- 图例 -->
+
+      <div class="runlist-legend">
+
+        <div class="runlist-legend-item">
+          <span class="runlist-legend-dot current"></span>
+          当前 WR
+        </div>
+
+        <div class="runlist-legend-item">
+          <span class="runlist-legend-dot personal"></span>
+          个人 PB
+        </div>
+
+        <div class="runlist-legend-item">
+          <span class="runlist-legend-dot normal"></span>
+          普通历史成绩
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- ======================================================
+       页脚
+       ====================================================== -->
+
+  <footer class="runlist-footer">
+
+    <div class="runlist-footer-inner">
+
+      <div>
+        <a href="/">返回主页</a>
+        <span style="margin: 0 9px;">·</span>
+        <a
+          href="https://www.speedrun.com/users/Yihou"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Speedrun.com
+        </a>
+      </div>
+
+      <div>
+        猴几切片组 · Yihou Speedrun
+      </div>
+
+    </div>
+
+  </footer>
+
+
+  <!-- ======================================================
+       页面逻辑
+       ====================================================== -->
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ======================================================
+      // 1. 基础状态
+      // ======================================================
+
+      const state = {
+        runs: [],
+
+        sortKey: 'default',
+
+        sortDirection: 'desc',
+
+        loaded: false
+      };
+
+
+      const tbody = document.getElementById(
+        'runlistTableBody'
+      );
+
+
+      // ======================================================
+      // 2. 通用工具
+      // ======================================================
+
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+
+      function getTimestamp(value) {
+        if (!value) {
+          return 0;
+        }
+
+        const timestamp = new Date(value).getTime();
+
+        return Number.isFinite(timestamp)
+          ? timestamp
+          : 0;
+      }
+
+
+      function formatDate(value) {
+        if (!value) {
+          return '—';
+        }
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+          return '—';
+        }
+
+        return new Intl.DateTimeFormat('zh-CN', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        }).format(date);
+      }
+
+
+      function getStatus(run) {
+        const status = run.status;
+
+        if (status && typeof status === 'object') {
+          return String(status.status || 'unknown').toLowerCase();
+        }
+
+        if (typeof status === 'string') {
+          return status.toLowerCase();
+        }
+
+        return 'unknown';
+      }
+
+
+      function getRank(run) {
+        const rank = Number(run.Rank ?? run.place);
+
+        return Number.isFinite(rank) && rank > 0
+          ? rank
+          : null;
+      }
+
+
+      function getVideoUrl(run) {
+        if (
+          typeof run.VideoURL === 'string' &&
+          /^https?:\/\//i.test(run.VideoURL)
+        ) {
+          return run.VideoURL;
+        }
+
+        if (
+          Array.isArray(run.Video) &&
+          typeof run.Video[0]?.uri === 'string' &&
+          /^https?:\/\//i.test(run.Video[0].uri)
+        ) {
+          return run.Video[0].uri;
+        }
+
+        return null;
+      }
+
+
+      function getRunTime(run) {
+        const value = Number(
+          run.RTASeconds ?? run.LRTSeconds
+        );
+
+        return Number.isFinite(value)
+          ? value
+          : null;
+      }
+
+
+      function getGameIcon(gameName) {
+        return /Silksong/i.test(gameName || '')
+          ? '/src/speedrun/hks.ico'
+          : '/src/speedrun/hk.ico';
+      }
+
+
+      function getGameFallback(gameName) {
+        return String(gameName || '?')
+          .charAt(0)
+          .toUpperCase();
+      }
+
+
+      function showNotice(message, type) {
+        const el = document.getElementById('runlistNotice');
+
+        if (!message) {
+          el.classList.remove('visible', 'error');
+          el.textContent = '';
+          return;
+        }
+
+        el.textContent = message;
+        el.classList.add('visible');
+        el.classList.toggle('error', type === 'error');
+      }
+
+
+      // ======================================================
+      // 3. 判断个人 PB
+      // ======================================================
+
+      /*
+       * 当前 API 没有提供每条历史成绩提交时的全球排行榜快照。
+       *
+       * 因此这里仅计算：
+       * 同一游戏、同一分类、同一变量组合中，
+       * 按提交时间排列后，刷新此前个人最好成绩的记录。
+       *
+       * 这代表个人 PB，不代表历史 WR。
+       */
+
+      function markPersonalBest(runs) {
+        const groups = new Map();
+
+        for (const run of runs) {
+          run.isPersonalPB = false;
+          run.isCurrentWR = getRank(run) === 1;
+
+          if (getStatus(run) !== 'verified') {
+            continue;
+          }
+
+          const gameId = run.gameId || run.gameName || '';
+
+          const categoryId =
+            run.CategoryID ||
+            run.category ||
+            '';
+
+          const values = run.values || {};
+
+          const key = [
+            gameId,
+            categoryId,
+            JSON.stringify(values)
+          ].join('|');
+
+          if (!groups.has(key)) {
+            groups.set(key, []);
+          }
+
+          groups.get(key).push(run);
+        }
+
+
+        for (const group of groups.values()) {
+
+          // 按上传时间从早到晚处理
+          group.sort((a, b) => {
+            const timeA = getTimestamp(a.submitted);
+            const timeB = getTimestamp(b.submitted);
+
+            if (timeA !== timeB) {
+              return timeA - timeB;
+            }
+
+            return String(a.id || '').localeCompare(
+              String(b.id || '')
+            );
+          });
+
+
+          let bestTime = Infinity;
+
+          for (const run of group) {
+            const time = getRunTime(run);
+
+            if (time === null) {
+              continue;
+            }
+
+            if (time < bestTime) {
+              run.isPersonalPB = true;
+              bestTime = time;
+            }
+          }
+
+        }
+      }
+
+
+      // ======================================================
+      // 4. 默认排序
+      // ======================================================
+
+      function compareNullableNumber(a, b, direction) {
+        if (a === null && b === null) {
+          return 0;
+        }
+
+        // 没有排名的成绩始终放在最后
+        if (a === null) {
+          return 1;
+        }
+
+        if (b === null) {
+          return -1;
+        }
+
+        return (a - b) * direction;
+      }
+
+
+      function compareDefault(a, b) {
+
+        // 第一优先级：个人 PB
+        if (a.isPersonalPB !== b.isPersonalPB) {
+          return a.isPersonalPB ? -1 : 1;
+        }
+
+        // 当前 WR 优先于其他个人 PB
+        if (a.isCurrentWR !== b.isCurrentWR) {
+          return a.isCurrentWR ? -1 : 1;
+        }
+
+        // 第二优先级：当前世界排名
+        const rankResult = compareNullableNumber(
+          getRank(a),
+          getRank(b),
+          1
+        );
+
+        if (rankResult !== 0) {
+          return rankResult;
+        }
+
+        // 第三优先级：上传时间，从新到旧
+        const submittedA = getTimestamp(a.submitted);
+        const submittedB = getTimestamp(b.submitted);
+
+        if (submittedA !== submittedB) {
+          return submittedB - submittedA;
+        }
+
+        // 其他：游戏名称
+        const gameResult = String(a.gameName || '').localeCompare(
+          String(b.gameName || ''),
+          'zh-CN'
+        );
+
+        if (gameResult !== 0) {
+          return gameResult;
+        }
+
+        // 最后按分类名称
+        return String(a.Category || '').localeCompare(
+          String(b.Category || ''),
+          'zh-CN'
+        );
+      }
+
+
+      // ======================================================
+      // 5. 自定义排序
+      // ======================================================
+
+      function compareCustom(a, b) {
+        const direction = state.sortDirection === 'asc'
+          ? 1
+          : -1;
+
+        let result = 0;
+
+        switch (state.sortKey) {
+
+          case 'record': {
+            const valueA =
+              (a.isPersonalPB ? 1 : 0) +
+              (a.isCurrentWR ? 2 : 0);
+
+            const valueB =
+              (b.isPersonalPB ? 1 : 0) +
+              (b.isCurrentWR ? 2 : 0);
+
+            result = valueA - valueB;
+            break;
+          }
+
+          case 'rank': {
+            return compareNullableNumber(
+              getRank(a),
+              getRank(b),
+              direction
+            );
+          }
+
+          case 'submitted': {
+            const valueA = getTimestamp(a.submitted);
+            const valueB = getTimestamp(b.submitted);
+
+            // 没有上传时间的记录始终在最后
+            if (!valueA && !valueB) return 0;
+            if (!valueA) return 1;
+            if (!valueB) return -1;
+
+            result = valueA - valueB;
+            break;
+          }
+
+          case 'time': {
+            const valueA = getRunTime(a);
+            const valueB = getRunTime(b);
+
+            if (valueA === null && valueB === null) return 0;
+            if (valueA === null) return 1;
+            if (valueB === null) return -1;
+
+            // 成绩时间越短越好
+            result = valueA - valueB;
+            break;
+          }
+
+          case 'game': {
+            result = String(a.gameName || '').localeCompare(
+              String(b.gameName || ''),
+              'zh-CN'
+            );
+
+            if (result === 0) {
+              result = String(a.Category || '').localeCompare(
+                String(b.Category || ''),
+                'zh-CN'
+              );
+            }
+
+            break;
+          }
+
+          case 'status': {
+            result = getStatus(a).localeCompare(
+              getStatus(b)
+            );
+            break;
+          }
+
+          default:
+            return compareDefault(a, b);
+        }
+
+
+        if (result !== 0) {
+          return result * direction;
+        }
+
+        // 自定义字段相同时，用默认规则作为次级排序
+        return compareDefault(a, b);
+      }
+
+
+      function getSortedRuns() {
+        const runs = [...state.runs];
+
+        if (state.sortKey === 'default') {
+          runs.sort(compareDefault);
+        } else {
+          runs.sort(compareCustom);
+        }
+
+        return runs;
+      }
+
+
+      // ======================================================
+      // 6. 排序按钮
+      // ======================================================
+
+      const sortLabels = {
+        default: '个人 PB → 世界排名 → 上传时间',
+        record: '纪录标记',
+        game: '游戏 / 分类',
+        time: '成绩时间',
+        rank: '世界排名',
+        submitted: '上传时间',
+        status: '审核状态'
+      };
+
+
+      function updateSortButtons() {
+        document.querySelectorAll('[data-sort]').forEach(button => {
+          const key = button.dataset.sort;
+
+          const active = key === state.sortKey;
+
+          button.classList.toggle('active', active);
+
+          const indicator = button.querySelector(
+            '.sort-indicator'
+          );
+
+          if (!indicator) {
+            return;
+          }
+
+          if (!active) {
+            indicator.textContent = '↕';
+          } else {
+            indicator.textContent =
+              state.sortDirection === 'asc'
+                ? '↑'
+                : '↓';
+          }
+        });
+
+
+        const description = document.getElementById(
+          'sortDescription'
+        );
+
+        if (state.sortKey === 'default') {
+          description.textContent =
+            '默认排序：个人 PB → 世界排名 → 上传时间';
+        } else {
+          const directionText =
+            state.sortDirection === 'asc'
+              ? '升序'
+              : '降序';
+
+          description.textContent =
+            `当前排序：${sortLabels[state.sortKey]} · ${directionText}`;
+        }
+      }
+
+
+      function initSorting() {
+        document.querySelectorAll('[data-sort]').forEach(button => {
+
+          button.addEventListener('click', () => {
+            const key = button.dataset.sort;
+
+            if (state.sortKey === key) {
+              state.sortDirection =
+                state.sortDirection === 'asc'
+                  ? 'desc'
+                  : 'asc';
+            } else {
+              state.sortKey = key;
+
+              // 每个字段的初始排序方向
+              state.sortDirection = [
+                'rank',
+                'time',
+                'game',
+                'status'
+              ].includes(key)
+                ? 'asc'
+                : 'desc';
+            }
+
+            updateSortButtons();
+            renderTable();
+          });
+
+        });
+      }
+
+
+      // ======================================================
+      // 7. 纪录标记
+      // ======================================================
+
+      function renderRecordBadge(run) {
+        if (run.isCurrentWR) {
+          return `
+            <span class="record-badge current">
+              当前 WR
+            </span>
+          `;
+        }
+
+        if (run.isPersonalPB) {
+          return `
+            <span class="record-badge personal">
+              个人 PB
+            </span>
+          `;
+        }
+
+        return `
+          <span class="record-badge none">
+            —
+          </span>
+        `;
+      }
+
+
+      // ======================================================
+      // 8. 游戏信息
+      // ======================================================
+
+      function renderGameCell(run) {
+        const gameName = escapeHtml(run.gameName || '未知游戏');
+
+        const categoryName = escapeHtml(
+          run.Category || '未知分类'
+        );
+
+        const subcategory = run.Subcategory
+          ? `
+            <span class="runlist-subcategory">
+              ${escapeHtml(run.Subcategory)}
+            </span>
+          `
+          : '';
+
+
+        return `
+          <div class="runlist-game-cell">
+
+            <img
+              class="runlist-game-icon"
+              src="${escapeHtml(run.gameIcon || '')}"
+              alt=""
+              onerror="
+                this.outerHTML =
+                  '<span class=&quot;runlist-game-icon&quot; ' +
+                  'style=&quot;display:inline-flex;align-items:center;' +
+                  'justify-content:center;font-size:13px;font-weight:700;' +
+                  'color:var(--color-blurple);&quot;>' +
+                  '${escapeHtml(getGameFallback(run.gameName))}' +
+                  '</span>';
+              "
+            >
+
+            <div class="runlist-game-info">
+
+              <span class="runlist-game-name">
+                ${gameName}
+              </span>
+
+              <span class="runlist-category-name">
+                ${categoryName}
+              </span>
+
+              ${subcategory}
+
+            </div>
+
+          </div>
+        `;
+      }
+
+
+      // ======================================================
+      // 9. 世界排名
+      // ======================================================
+
+      function renderRank(run) {
+        const rank = getRank(run);
+
+        if (rank === null) {
+          return `
+            <span class="text-muted">—</span>
+          `;
+        }
+
+        if (rank === 1) {
+          return `
+            <span class="runlist-rank first">
+              #1
+            </span>
+          `;
+        }
+
+        return `
+          <span class="runlist-rank other">
+            #${rank}
+          </span>
+        `;
+      }
+
+
+      // ======================================================
+      // 10. 审核状态
+      // ======================================================
+
+      function renderStatus(run) {
+        const status = getStatus(run);
+
+        const config = {
+          verified: {
+            label: '已通过',
+            className: 'status-verified'
+          },
+
+          rejected: {
+            label: '已拒绝',
+            className: 'status-rejected'
+          },
+
+          new: {
+            label: '待审核',
+            className: 'status-new'
+          }
+        };
+
+        const item = config[status] || {
+          label: status === 'unknown' ? '未知' : status,
+          className: 'status-unknown'
+        };
+
+        return `
+          <span class="status-badge ${item.className}">
+            ${escapeHtml(item.label)}
+          </span>
+        `;
+      }
+
+
+      // ======================================================
+      // 11. 单行渲染
+      // ======================================================
+
+      function renderRow(run) {
+        const videoUrl = getVideoUrl(run);
+
+        const playButton = videoUrl
+          ? `
+            <a
+              class="runlist-play"
+              href="${escapeHtml(videoUrl)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="打开成绩视频"
+              title="打开成绩视频"
+            ></a>
+          `
+          : `
+            <span class="text-muted">—</span>
+          `;
+
+        const rowClass = run.isCurrentWR
+          ? 'current-wr'
+          : run.isPersonalPB
+            ? 'personal-pb'
+            : '';
+
+
+        return `
+          <tr class="${rowClass}">
+
+            <td>
+              ${renderRecordBadge(run)}
+            </td>
+
+            <td>
+              ${renderGameCell(run)}
+            </td>
+
+            <td>
+              <span class="runlist-time">
+                ${escapeHtml(run.LRT || '—')}
+              </span>
+            </td>
+
+            <td>
+              ${renderRank(run)}
+            </td>
+
+            <td>
+              <span class="runlist-date">
+                ${escapeHtml(formatDate(run.submitted))}
+              </span>
+            </td>
+
+            <td>
+              ${renderStatus(run)}
+            </td>
+
+            <td class="runlist-video-cell">
+              ${playButton}
+            </td>
+
+          </tr>
+        `;
+      }
+
+
+      // ======================================================
+      // 12. 表格渲染
+      // ======================================================
+
+      function renderTable() {
+        const runs = getSortedRuns();
+
+        document.getElementById('runCount').textContent =
+          runs.length.toLocaleString('zh-CN');
+
+
+        if (!runs.length) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7">
+
+                <div class="runlist-state">
+
+                  <div class="runlist-state-icon">
+                    ◌
+                  </div>
+
+                  <div class="runlist-state-title">
+                    暂无成绩记录
+                  </div>
+
+                  <div class="runlist-state-description">
+                    当前没有可以展示的历史成绩
+                  </div>
+
+                </div>
+
+              </td>
+            </tr>
+          `;
+
+          return;
+        }
+
+
+        tbody.innerHTML = runs
+          .map(renderRow)
+          .join('');
+      }
+
+
+      // ======================================================
+      // 13. 统计数据
+      // ======================================================
+
+      function updateStats(games) {
+        const runs = state.runs;
+
+        const personalPBCount = runs.filter(
+          run => run.isPersonalPB
+        ).length;
+
+        const currentWRCount = runs.filter(
+          run => run.isCurrentWR
+        ).length;
+
+        const gameCount = games.filter(
+          game => !game.error
+        ).length;
+
+
+        document.getElementById('statRuns').textContent =
+          runs.length.toLocaleString('zh-CN');
+
+        document.getElementById('statPB').textContent =
+          personalPBCount.toLocaleString('zh-CN');
+
+        document.getElementById('statWR').textContent =
+          currentWRCount.toLocaleString('zh-CN');
+
+        document.getElementById('statGames').textContent =
+          gameCount.toLocaleString('zh-CN');
+      }
+
+
+      // ======================================================
+      // 14. 整理接口数据
+      // ======================================================
+
+      function normalizeData(data) {
+        const games = Array.isArray(data.games)
+          ? data.games
+          : [];
+
+        const runs = [];
+        const gameErrors = [];
+
+
+        for (const game of games) {
+
+          if (game.error) {
+            gameErrors.push(
+              `${game.name || '未知游戏'}：${game.error}`
+            );
+
+            continue;
+          }
+
+
+          const gameName = game.name || '未知游戏';
+
+          const gameIcon = getGameIcon(gameName);
+
+          const gameId = game.id || gameName;
+
+
+          for (const category of game.categories || []) {
+
+            for (const run of category.runs || []) {
+
+              runs.push({
+                ...run,
+
+                gameId,
+
+                gameName,
+
+                gameIcon,
+
+                Category: run.Category ||
+                  category.name ||
+                  '未知分类',
+
+                CategoryID: run.CategoryID ||
+                  category.id ||
+                  run.category ||
+                  null
+              });
+
+            }
+
+          }
+
+        }
+
+
+        markPersonalBest(runs);
+
+        state.runs = runs;
+
+        updateStats(games);
+
+
+        if (gameErrors.length) {
+          showNotice(
+            `部分游戏数据获取失败：${gameErrors.join('；')}`,
+            'error'
+          );
+        }
+
+
+        if (data.stale) {
+          const staleMessage =
+            data.notice ||
+            '当前显示的是缓存数据，可能不是最新记录';
+
+          showNotice(staleMessage, 'error');
+        }
+
+
+        if (!gameErrors.length && !data.stale) {
+          showNotice('');
+        }
+      }
+
+
+      // ======================================================
+      // 15. 获取 Speedrun.com 数据
+      // ======================================================
+
+      async function loadRuns() {
+        try {
+
+          const response = await fetch(
+            '/api/speedrun/runs',
+            {
+              method: 'GET',
+              credentials: 'same-origin',
+              cache: 'no-store'
+            }
+          );
+
+
+          let data = null;
+
+          try {
+            data = await response.json();
+          } catch (error) {
+            throw new Error(
+              `服务器返回了无法解析的 JSON（HTTP ${response.status}）`
+            );
+          }
+
+
+          if (!response.ok) {
+            throw new Error(
+              data?.error ||
+              data?.notice ||
+              `HTTP ${response.status}`
+            );
+          }
+
+
+          if (
+            !data ||
+            data.success !== true ||
+            !Array.isArray(data.games)
+          ) {
+            throw new Error(
+              data?.error ||
+              data?.notice ||
+              '服务器返回的数据格式不正确'
+            );
+          }
+
+
+          normalizeData(data);
+
+          state.loaded = true;
+
+          updateSortButtons();
+
+          renderTable();
+
+
+          if (!state.runs.length) {
+            showNotice(
+              '接口已正常返回，但当前没有可展示的成绩。请检查后端历史成绩数据。',
+              'error'
+            );
+          }
+
+        } catch (error) {
+
+          console.error(
+            '[RunList] 获取历史成绩失败：',
+            error
+          );
+
+
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7">
+
+                <div class="runlist-state">
+
+                  <div class="runlist-state-icon">
+                    !
+                  </div>
+
+                  <div class="runlist-state-title">
+                    获取成绩失败
+                  </div>
+
+                  <div class="runlist-state-description">
+                    ${escapeHtml(error.message)}
+                    <br>
+                    请检查 Speedrun.com 接口或稍后刷新页面。
+                  </div>
+
+                </div>
+
+              </td>
+            </tr>
+          `;
+
+
+          showNotice(
+            `无法获取 Speedrun.com 数据：${error.message}`,
+            'error'
+          );
+
+
+          document.getElementById('statRuns').textContent = '—';
+          document.getElementById('statPB').textContent = '—';
+          document.getElementById('statWR').textContent = '—';
+          document.getElementById('statGames').textContent = '—';
+        }
+      }
+
+
+      // ======================================================
+      // 16. 主题切换
+      // ======================================================
+
+      function initTheme() {
+        const button = document.getElementById('themeToggle');
+
+        function applyTheme(theme) {
+          document.documentElement.setAttribute(
+            'data-theme',
+            theme
+          );
+
+          button.textContent =
+            theme === 'dark' ? '☀' : '☾';
+
+          button.setAttribute(
+            'aria-label',
+            theme === 'dark'
+              ? '切换到浅色主题'
+              : '切换到深色主题'
+          );
+        }
+
+
+        let currentTheme = 'light';
+
+        try {
+          currentTheme =
+            localStorage.getItem('xigem-theme') === 'dark'
+              ? 'dark'
+              : 'light';
+        } catch (e) {}
+
+
+        applyTheme(currentTheme);
+
+
+        button.addEventListener('click', () => {
+          currentTheme =
+            currentTheme === 'dark'
+              ? 'light'
+              : 'dark';
+
+          applyTheme(currentTheme);
+
+          try {
+            localStorage.setItem(
+              'xigem-theme',
+              currentTheme
+            );
+          } catch (e) {}
+        });
+      }
+
+
+      // ======================================================
+      // 17. 页面启动
+      // ======================================================
+
+      function boot() {
+        initTheme();
+
+        initSorting();
+
+        updateSortButtons();
+
+        loadRuns();
+      }
+
+
+      if (document.readyState === 'loading') {
+        document.addEventListener(
+          'DOMContentLoaded',
+          boot
+        );
+      } else {
+        boot();
+      }
+
+    })();
+  </script>
+
+</body>
+</html>
