@@ -10,8 +10,6 @@ node_modules/
 /config/server.json
 /config/runtime.json
 /config/rooms.json
-/config/speedrun/run.json
-/config/speedrun/runlist.json
 
 # User data
 /user/

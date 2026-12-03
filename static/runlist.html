@@ -1652,11 +1652,8 @@
 
       async function loadRuns() {
         try {
-          const base =
-            (window.XIGEM && window.XIGEM.BASE) || '/';
-
           const response = await fetch(
-            base + 'api/speedrun/runs',
+            '/api/speedrun/runs',
             {
               method: 'GET',
               credentials: 'same-origin',
@@ -1666,6 +1663,16 @@
 
           let data;
 
+          if (!response.ok) {
+            const errorText = await response.text();
+
+            throw new Error(
+              `API 请求失败：HTTP ${response.status}\n` +
+              `请求地址：${response.url}\n` +
+              `服务器响应：${errorText.slice(0, 300)}`
+            );
+          }
+          
           try {
             data = await response.json();
           } catch (error) {
