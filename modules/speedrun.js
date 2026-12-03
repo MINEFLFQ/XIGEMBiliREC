@@ -86,6 +86,21 @@ function createEmptyCache() {
   };
 }
 
+// 判断缓存中是否至少存在一条有效成绩
+function hasAnyRuns(data) {
+  if (!data || !Array.isArray(data.games)) {
+    return false;
+  }
+
+  return data.games.some(game => {
+    return Array.isArray(game.categories) &&
+      game.categories.some(category => {
+        return Array.isArray(category.runs) &&
+          category.runs.length > 0;
+      });
+  });
+}
+
 // 确保缓存目录和文件存在
 function initCache() {
   fs.mkdirSync(CONFIG_DIR, {
@@ -855,6 +870,7 @@ function normalizeRun(item, category, variables) {
 // 13. 获取单个游戏的全部成绩
 // ============================================================
 
+
 async function getGameRuns(gameConfig, userId) {
   const game = await findGame(gameConfig.searchName);
 
@@ -863,62 +879,194 @@ async function getGameRuns(gameConfig, userId) {
     game.id
   );
 
-  // 只保留 Full Game（per-game）成绩
-  const fullGameRuns = personalBests.filter(item => {
-    return item.category?.type === 'per-game';
-  });
+  console.log(
+    `[Speedrun] ${gameConfig.name}：取得个人最佳 ${personalBests.length} 条`
+  );
 
-  // 收集不同分类
+  // ========================================================
+  // 解析分类 ID
+  // ========================================================
+
+  const categoryIds = [
+    ...new Set(
+      personalBests
+        .map(item => {
+          const category = item.category;
+          const run = item.run || {};
+
+          if (
+            category &&
+            typeof category === 'object' &&
+            category.id
+          ) {
+            return category.id;
+          }
+
+          if (typeof category === 'string') {
+            return category;
+          }
+
+          return run.category || null;
+        })
+        .filter(Boolean)
+    )
+  ];
+
+  console.log(
+    `[Speedrun] ${gameConfig.name}：发现 ${categoryIds.length} 个分类`
+  );
+
+  // ========================================================
+  // 获取完整分类信息
+  // ========================================================
+
+  const categoryResults = await runWithConcurrency(
+    categoryIds,
+    VARIABLE_CONCURRENCY,
+    async categoryId => {
+      try {
+        const result = await apiGet(
+          `/categories/${encodeURIComponent(categoryId)}`
+        );
+
+        const category = result.data;
+
+        if (
+          !category ||
+          !category.id ||
+          !category.type
+        ) {
+          throw new Error('分类详情缺少 id 或 type');
+        }
+
+        return category;
+
+      } catch (error) {
+        console.error(
+          `[Speedrun] 分类详情获取失败：${categoryId}，${error.message}`
+        );
+
+        return null;
+      }
+    }
+  );
+
   const categoryMap = new Map();
+
+  for (const category of categoryResults) {
+    if (category) {
+      categoryMap.set(
+        category.id,
+        category
+      );
+    }
+  }
+
+  // ========================================================
+  // 将分类详情重新关联到成绩
+  // ========================================================
+
+  const fullGameRuns = [];
+
+  for (const item of personalBests) {
+    const originalCategory = item.category;
+    const run = item.run || {};
+
+    const categoryId =
+      (
+        originalCategory &&
+        typeof originalCategory === 'object'
+          ? originalCategory.id
+          : null
+      ) ||
+      (
+        typeof originalCategory === 'string'
+          ? originalCategory
+          : null
+      ) ||
+      run.category;
+
+    const category = categoryMap.get(categoryId);
+
+    if (!category) {
+      console.warn(
+        `[Speedrun] 无法解析成绩分类：${categoryId || 'unknown'}`
+      );
+
+      continue;
+    }
+
+    if (category.type !== 'per-game') {
+      continue;
+    }
+
+    fullGameRuns.push({
+      ...item,
+      category
+    });
+  }
+
+  console.log(
+    `[Speedrun] ${gameConfig.name}：Full Game 成绩 ${fullGameRuns.length} 条`
+  );
+
+  // ========================================================
+  // 按分类整理成绩
+  // ========================================================
+
+  const categoryMapForRuns = new Map();
 
   for (const item of fullGameRuns) {
     const category = item.category;
 
-    if (!category?.id) {
-      continue;
-    }
-
-    if (!categoryMap.has(category.id)) {
-      categoryMap.set(category.id, {
+    if (!categoryMapForRuns.has(category.id)) {
+      categoryMapForRuns.set(category.id, {
         category,
         items: []
       });
     }
 
-    categoryMap.get(category.id).items.push(item);
+    categoryMapForRuns.get(category.id).items.push(item);
   }
 
   const categoryEntries = Array.from(
-    categoryMap.values()
+    categoryMapForRuns.values()
   );
 
+  // ========================================================
+  // 获取分类变量
+  // ========================================================
 
-  // 获取每个分类适用的变量
   const variableResults = await runWithConcurrency(
-      categoryEntries,
-      VARIABLE_CONCURRENCY,
-      async entry => {
-          try {
-            return await getCategoryVariables(
-                entry.category.id
-            );
-          
-          } catch (error) {
-            console.error(
-              `[Speedrun] 分类变量获取失败：${entry.category.name}（${entry.category.id}）`,
-                error.message
-            );
+    categoryEntries,
+    VARIABLE_CONCURRENCY,
+    async entry => {
+      try {
+        return await getCategoryVariables(
+          entry.category.id
+        );
 
-            // 变量获取失败不影响成绩主体数据
-            return [];
-          }
+      } catch (error) {
+        console.error(
+          `[Speedrun] 分类变量获取失败：${entry.category.name}（${entry.category.id}），${error.message}`
+        );
+
+        return [];
       }
+    }
   );
 
+  // ========================================================
+  // 整理最终成绩
+  // ========================================================
 
   const categories = [];
 
-  for (let index = 0; index < categoryEntries.length; index++) {
+  for (
+    let index = 0;
+    index < categoryEntries.length;
+    index++
+  ) {
     const entry = categoryEntries[index];
 
     const variables = variableResults[index];
@@ -931,7 +1079,6 @@ async function getGameRuns(gameConfig, userId) {
       );
     });
 
-    // 按排名排序
     runs.sort((a, b) => {
       if (a.Rank === null) return 1;
 
@@ -955,6 +1102,17 @@ async function getGameRuns(gameConfig, userId) {
     });
   }
 
+  const totalRuns = categories.reduce(
+    (total, category) => {
+      return total + category.runs.length;
+    },
+    0
+  );
+
+  console.log(
+    `[Speedrun] ${gameConfig.name}：最终整理 ${categories.length} 个分类，${totalRuns} 条成绩`
+  );
+
   return {
     id: game.id,
 
@@ -970,9 +1128,11 @@ async function getGameRuns(gameConfig, userId) {
   };
 }
 
+
 // ============================================================
 // 14. 获取全部游戏成绩
 // ============================================================
+
 
 async function fetchAllRuns() {
   console.log('[Speedrun] 开始获取 Speedrun.com 数据');
@@ -986,20 +1146,85 @@ async function fetchAllRuns() {
       `[Speedrun] 正在获取：${gameConfig.name}`
     );
 
-    const game = await getGameRuns(
-      gameConfig,
-      user.id
-    );
+    try {
+      const game = await getGameRuns(
+        gameConfig,
+        user.id
+      );
 
-    games.push(game);
+      const runCount = game.categories.reduce(
+        (total, category) => {
+          return total + category.runs.length;
+        },
+        0
+      );
 
-    console.log(
-      `[Speedrun] ${gameConfig.name} 获取完成，` +
-      `分类数量：${game.categories.length}`
+      games.push(game);
+
+      console.log(
+        `[Speedrun] ${gameConfig.name} 获取完成：` +
+        `${game.categories.length} 个分类，${runCount} 条成绩`
+      );
+
+    } catch (error) {
+      console.error(
+        `[Speedrun] ${gameConfig.name} 获取失败：${error.message}`
+      );
+
+      // 一个游戏失败，不影响其他游戏
+      games.push({
+        id: null,
+
+        name: gameConfig.name,
+
+        abbreviation: null,
+
+        weblink: '',
+
+        assets: null,
+
+        categories: [],
+
+        error: error.message
+      });
+    }
+  }
+
+  // 统计所有游戏的有效成绩
+  const totalRuns = games.reduce(
+    (total, game) => {
+      return total + (game.categories || []).reduce(
+        (gameTotal, category) => {
+          return gameTotal + (
+            Array.isArray(category.runs)
+              ? category.runs.length
+              : 0
+          );
+        },
+        0
+      );
+    },
+    0
+  );
+
+  // 不允许把空成绩结果写入缓存
+  if (totalRuns === 0) {
+    const errors = games
+      .filter(game => game.error)
+      .map(game => `${game.name}: ${game.error}`);
+
+    throw new Error(
+      errors.length > 0
+        ? `没有获取到任何成绩。${errors.join('；')}`
+        : 'API 请求成功，但没有获取到任何 Full Game 成绩'
     );
   }
 
   const now = new Date().toISOString();
+
+  console.log(
+    `[Speedrun] 全部游戏处理完成，共获取 ${totalRuns} 条成绩`
+  );
 
   return {
     schemaVersion: 1,
@@ -1035,15 +1260,23 @@ async function fetchAllRuns() {
 async function getSpeedrunData(forceRefresh = false) {
   const now = Date.now();
 
-  // 缓存有效时直接返回
+  // 只有真正包含成绩的缓存，才允许直接使用
   if (
     !forceRefresh &&
-    cacheData &&
+    hasAnyRuns(cacheData) &&
     cacheTime > 0 &&
     now - cacheTime < CACHE_TTL
   ) {
+    console.log(
+      '[Speedrun] 使用有效缓存，跳过 API 请求'
+    );
+
     return cacheData;
   }
+
+  console.log(
+    '[Speedrun] 缓存无效或已过期，开始重新获取数据'
+  );
 
   // 防止并发刷新
   if (refreshPromise) {
@@ -1054,6 +1287,13 @@ async function getSpeedrunData(forceRefresh = false) {
     try {
       const newData = await fetchAllRuns();
 
+      // 再次确认数据中确实有成绩
+      if (!hasAnyRuns(newData)) {
+        throw new Error(
+          '获取结果没有包含任何有效成绩，拒绝更新缓存'
+        );
+      }
+
       // 成功后才覆盖旧缓存
       saveCacheToDisk(newData);
 
@@ -1061,7 +1301,9 @@ async function getSpeedrunData(forceRefresh = false) {
 
       cacheTime = Date.now();
 
-      console.log('[Speedrun] 缓存更新成功');
+      console.log(
+        '[Speedrun] 缓存更新成功'
+      );
 
       return cacheData;
 
@@ -1344,12 +1586,8 @@ function createSpeedrunRouter() {
         `[Speedrun] 获取成绩失败：${error.message}`
       );
 
-      // 有旧缓存时返回旧缓存
-      if (
-        cacheData &&
-        Array.isArray(cacheData.games) &&
-        cacheData.games.length > 0
-      ) {
+      // 只有真正存在成绩的旧缓存，才允许作为备用数据
+      if (hasAnyRuns(cacheData)) {
         return res.json({
           success: true,
 
