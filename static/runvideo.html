@@ -173,8 +173,8 @@
 
     .runvideo-card {
       display: grid;
-      grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.85fr);
-      gap: 25px;
+      grid-template-columns: minmax(0, 2.2fr) minmax(220px, 0.72fr);
+      gap: 20px;
 
       padding: 24px;
       overflow: hidden;
@@ -287,6 +287,12 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
+
+      padding: 18px;
+      border-radius: 16px;
+
+      background: var(--surface-base);
+      box-shadow: var(--shadow-recessed);
     }
 
     /* 游戏图标、分类、排名、PB/WR/OLD */
@@ -349,12 +355,6 @@
       font-weight: 800;
       line-height: 1.35;
       overflow-wrap: anywhere;
-    }
-
-    .runvideo-rank {
-      color: var(--color-text-muted);
-      font-size: 12px;
-      font-weight: 600;
     }
 
     .runvideo-record {
@@ -692,6 +692,7 @@
 
       .runvideo-info-column {
         gap: 0;
+        padding: 15px;
       }
 
       .runvideo-original {
@@ -707,6 +708,10 @@
       .runvideo-card {
         padding: 15px;
         gap: 20px;
+      }
+
+      .runvideo-info-column {
+        padding: 15px;
       }
 
       .runvideo-game-icon {
@@ -856,7 +861,7 @@
                   class="runvideo-rank"
                   id="rankValue"
                 >
-                  世界排名 —
+                  —
                 </div>
 
               </div>
@@ -880,7 +885,7 @@
             <div class="runvideo-meta-item">
 
               <div class="runvideo-meta-label">
-                Load Removed Time
+                LRT
               </div>
 
               <div
@@ -1392,12 +1397,20 @@
         recordElement.className =
           `runvideo-record ${type}`;
 
-        document.getElementById(
+        const rankElement = document.getElementById(
           'rankValue'
-        ).textContent =
-          rank === null
-            ? '历史成绩'
-            : `世界排名 ${formatRank(rank)}`;
+        );
+
+        const rankClass = rank === null
+          ? 'old'
+          : rank <= 3
+            ? `medal-${rank}`
+            : 'normal';
+
+        rankElement.className =
+          `runlist-rank ${rankClass}`;
+
+        rankElement.textContent = formatRank(rank);
       }
 
 
