@@ -1,7 +1,7 @@
 # XIGEMBiliREC
 
 <p align="center">
-  <img src="public/logo.png" alt="XIGEMBiliREC Logo" width="200">
+  <img src="src/logo.png" alt="XIGEMBiliREC Logo" width="200">
 </p>
 
 ## Beta 0.5.0
