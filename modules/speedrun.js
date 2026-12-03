@@ -1477,6 +1477,7 @@ function findCachedRun(runId) {
 // ============================================================
 
 // 生成视频播放信息
+
 function createVideoInfo(uri, requestHost) {
   let url;
 
@@ -1492,7 +1493,65 @@ function createVideoInfo(uri, requestHost) {
 
   const hostname = url.hostname.toLowerCase();
 
+  // ========================================================
+  // Bilibili
+  // ========================================================
+
+  if (
+    hostname === 'player.bilibili.com' &&
+    url.pathname.includes('player.html')
+  ) {
+    return {
+      url: uri,
+      type: 'bilibili',
+      embedUrl: url.href
+    };
+  }
+
+  if (
+    hostname === 'bilibili.com' ||
+    hostname.endsWith('.bilibili.com')
+  ) {
+    const match = url.pathname.match(
+      /\/video\/(BV[a-zA-Z0-9]+|av\d+)/i
+    );
+
+    if (match) {
+      const videoId = match[1];
+
+      const page = Math.max(
+        1,
+        Number(url.searchParams.get('p') || 1)
+      );
+
+      let embedUrl =
+        'https://player.bilibili.com/player.html?';
+
+      if (/^BV/i.test(videoId)) {
+        embedUrl +=
+          `bvid=${encodeURIComponent(videoId)}`;
+      } else {
+        embedUrl +=
+          `aid=${encodeURIComponent(videoId.slice(2))}`;
+      }
+
+      embedUrl +=
+        `&page=${page}` +
+        '&high_quality=1' +
+        '&danmaku=0';
+
+      return {
+        url: uri,
+        type: 'bilibili',
+        embedUrl
+      };
+    }
+  }
+
+  // ========================================================
   // YouTube
+  // ========================================================
+
   if (
     hostname === 'youtu.be' ||
     hostname.endsWith('youtube.com') ||
@@ -1501,13 +1560,17 @@ function createVideoInfo(uri, requestHost) {
     let videoId = null;
 
     if (hostname === 'youtu.be') {
-      videoId = url.pathname.split('/').filter(Boolean)[0];
+      videoId = url.pathname
+        .split('/')
+        .filter(Boolean)[0];
 
     } else if (url.pathname === '/watch') {
       videoId = url.searchParams.get('v');
 
     } else {
-      const parts = url.pathname.split('/').filter(Boolean);
+      const parts = url.pathname
+        .split('/')
+        .filter(Boolean);
 
       if (
         ['embed', 'shorts', 'live'].includes(parts[0])
@@ -1519,21 +1582,24 @@ function createVideoInfo(uri, requestHost) {
     if (videoId) {
       return {
         url: uri,
-
         type: 'youtube',
-
         embedUrl:
           `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`
       };
     }
   }
 
+  // ========================================================
   // Twitch
+  // ========================================================
+
   if (
     hostname === 'twitch.tv' ||
     hostname.endsWith('.twitch.tv')
   ) {
-    const parts = url.pathname.split('/').filter(Boolean);
+    const parts = url.pathname
+      .split('/')
+      .filter(Boolean);
 
     const parent = String(requestHost || '')
       .split(':')[0];
@@ -1542,36 +1608,40 @@ function createVideoInfo(uri, requestHost) {
       parent &&
       /^[a-zA-Z0-9.-]+$/.test(parent)
     ) {
-      if (parts[0] === 'videos' && parts[1]) {
+      if (
+        parts[0] === 'videos' &&
+        parts[1]
+      ) {
         return {
           url: uri,
-
           type: 'twitch',
-
           embedUrl:
             `https://player.twitch.tv/?video=v${encodeURIComponent(parts[1])}` +
             `&parent=${encodeURIComponent(parent)}`
         };
       }
 
-      if (parts[0] === 'clip' && parts[1]) {
+      if (
+        parts[0] === 'clip' &&
+        parts[1]
+      ) {
         return {
           url: uri,
-
           type: 'twitch',
-
           embedUrl:
             `https://clips.twitch.tv/embed?clip=${encodeURIComponent(parts[1])}` +
             `&parent=${encodeURIComponent(parent)}`
         };
       }
 
-      if (parts[0] === 'clips' && parts[1] && parts[2]) {
+      if (
+        parts[0] === 'clips' &&
+        parts[1] &&
+        parts[2]
+      ) {
         return {
           url: uri,
-
           type: 'twitch',
-
           embedUrl:
             `https://clips.twitch.tv/embed?clip=${encodeURIComponent(parts[2])}` +
             `&parent=${encodeURIComponent(parent)}`
@@ -1581,53 +1651,58 @@ function createVideoInfo(uri, requestHost) {
 
     return {
       url: uri,
-
       type: 'twitch',
-
       embedUrl: null
     };
   }
 
+  // ========================================================
   // Vimeo
+  // ========================================================
+
   if (
     hostname === 'vimeo.com' ||
     hostname.endsWith('.vimeo.com')
   ) {
-    const parts = url.pathname.split('/').filter(Boolean);
+    const parts = url.pathname
+      .split('/')
+      .filter(Boolean);
 
     const videoId = parts.find(part => /^\d+$/.test(part));
 
     if (videoId) {
       return {
         url: uri,
-
         type: 'vimeo',
-
         embedUrl:
           `https://player.vimeo.com/video/${videoId}`
       };
     }
   }
 
+  // ========================================================
   // 直接媒体文件
+  // ========================================================
+
   if (/\.(mp4|webm|ogg|m3u8)(?:$|\?)/i.test(uri)) {
     return {
       url: uri,
-
       type: 'direct',
-
       embedUrl: uri
     };
   }
 
+  // ========================================================
+  // 未识别平台
+  // ========================================================
+
   return {
     url: uri,
-
     type: 'external',
-
     embedUrl: null
   };
 }
+
 
 // ============================================================
 // 18. Express Router
