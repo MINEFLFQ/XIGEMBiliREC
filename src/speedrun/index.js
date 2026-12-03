@@ -30,12 +30,16 @@
   }
 
   // ---------- 2. 加载世界纪录 ----------
+
   async function loadWorldRecords() {
     const tbody = document.getElementById('wrTableBody');
     const scrollContent = document.getElementById('wrScrollContent');
     const scrollThumb = document.getElementById('scrollThumb');
 
-    if (!tbody || !scrollContent) return;
+    if (!tbody || !scrollContent) {
+      console.error('[Index] 找不到世界纪录表格 DOM');
+      return;
+    }
 
     const base =
       (window.XIGEM && window.XIGEM.BASE) || '/';
@@ -46,22 +50,52 @@
         cache: 'no-store'
       });
 
-      if (!response.ok) {
-        throw new Error('HTTP ' + response.status);
+      let data = null;
+
+      try {
+        data = await response.json();
+      } catch (error) {
+        throw new Error(
+          `服务器返回了无法解析的 JSON（HTTP ${response.status}）`
+        );
       }
 
-      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(
+          data?.error ||
+          data?.notice ||
+          `HTTP ${response.status}`
+        );
+      }
 
       if (!data.success || !Array.isArray(data.games)) {
-        throw new Error(data.error || '数据格式不正确');
+        throw new Error(
+          data.error ||
+          data.notice ||
+          '服务器返回的数据格式不正确'
+        );
       }
 
       const rows = [];
+      const gameErrors = [];
 
       for (const game of data.games) {
+        if (game.error) {
+          gameErrors.push(
+            `${game.name || '未知游戏'}：${game.error}`
+          );
+
+          continue;
+        }
+
         const isSilksong = /Silksong/i.test(game.name || '');
-        const icon = isSilksong ? '/src/speedrun/hks.ico' : '/src/speedrun/hk.ico';
-        const fallbackLetter = (game.name || '?').charAt(0).toUpperCase();
+
+        const icon = isSilksong
+          ? '/src/speedrun/hks.ico'
+          : '/src/speedrun/hk.ico';
+
+        const fallbackLetter =
+          (game.name || '?').charAt(0).toUpperCase();
 
         for (const category of game.categories || []) {
           const runs = category.runs || [];
@@ -71,7 +105,11 @@
 
             const videoUrl =
               run.VideoURL ||
-              (Array.isArray(run.Video) && run.Video[0] && run.Video[0].uri) ||
+              (
+                Array.isArray(run.Video) &&
+                run.Video[0] &&
+                run.Video[0].uri
+              ) ||
               null;
 
             rows.push({
@@ -87,14 +125,35 @@
         }
       }
 
+      const notices = [];
+
+      if (data.stale && data.notice) {
+        notices.push(data.notice);
+      }
+
+      if (data.stale && data.error) {
+        notices.push(data.error);
+      }
+
+      notices.push(...gameErrors);
+
       if (!rows.length) {
+        const message = notices.length
+          ? notices.join('；')
+          : '暂无可展示的世界纪录';
+
         tbody.innerHTML = `
           <tr>
-            <td colspan="4" class="text-muted text-center" style="padding:32px;">
-              暂无可展示的世界纪录
+            <td
+              colspan="4"
+              class="text-muted text-center"
+              style="padding:32px;word-break:break-word;"
+            >
+              ${escapeHtml(message)}
             </td>
           </tr>
         `;
+
         return;
       }
 
@@ -126,17 +185,35 @@
         })
         .join('');
 
-      tbody.innerHTML = html;
+      const noticeHtml = notices.length
+        ? `
+          <tr>
+            <td
+              colspan="4"
+              class="text-muted text-center"
+              style="padding:12px;word-break:break-word;"
+            >
+              ${escapeHtml(notices.join('；'))}
+            </td>
+          </tr>
+        `
+        : '';
 
-      // 初始化滚动条
+      tbody.innerHTML = noticeHtml + html;
+
       initCustomScrollbar(scrollContent, scrollThumb);
 
     } catch (error) {
       console.error('[Index] 获取世界纪录失败：', error);
+
       tbody.innerHTML = `
         <tr>
-          <td colspan="4" class="text-muted text-center" style="padding:32px;">
-            获取 Speedrun.com 数据失败
+          <td
+            colspan="4"
+            class="text-muted text-center"
+            style="padding:32px;word-break:break-word;"
+          >
+            获取 Speedrun.com 数据失败：${escapeHtml(error.message)}
           </td>
         </tr>
       `;

@@ -378,30 +378,46 @@ async function findGame(gameName) {
 // 7. 获取个人最佳成绩
 // ============================================================
 
+
 async function getPersonalBests(userId, gameId) {
+  if (!userId || !gameId) {
+    throw new Error(
+      '获取个人最佳成绩失败：userId 或 gameId 为空'
+    );
+  }
+
   const allRuns = [];
 
   let offset = 0;
 
   while (true) {
+    console.log(
+      `[Speedrun] 正在获取个人最佳成绩：game=${gameId}，offset=${offset}`
+    );
+
     const result = await apiGet(
       `/users/${encodeURIComponent(userId)}/personal-bests`,
       {
         game: gameId,
-
         embed: 'game,category',
-
         max: API_PAGE_SIZE,
-
         offset
       }
     );
 
-    const runs = isValidArray(result.data)
-      ? result.data
-      : [];
+    if (!Array.isArray(result.data)) {
+      throw new Error(
+        `个人最佳成绩接口返回格式错误：game=${gameId}`
+      );
+    }
+
+    const runs = result.data;
 
     allRuns.push(...runs);
+
+    console.log(
+      `[Speedrun] 本页获取 ${runs.length} 条，累计 ${allRuns.length} 条`
+    );
 
     if (runs.length < API_PAGE_SIZE) {
       break;
@@ -411,12 +427,16 @@ async function getPersonalBests(userId, gameId) {
 
     if (offset >= MAX_RUNS) {
       console.warn(
-        `[Speedrun] ${gameId} 成绩达到最大分页限制`
+        `[Speedrun] ${gameId} 成绩达到最大分页限制 ${MAX_RUNS}`
       );
 
       break;
     }
   }
+
+  console.log(
+    `[Speedrun] 个人最佳成绩获取完成：game=${gameId}，总计 ${allRuns.length} 条`
+  );
 
   return allRuns;
 }
