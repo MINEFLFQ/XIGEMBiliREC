@@ -53,10 +53,12 @@
       top: 45px;
       right: 25px;
       z-index: -1;
+
       font-size: clamp(100px, 20vw, 230px);
       font-weight: 900;
       letter-spacing: -0.09em;
       line-height: 1;
+
       pointer-events: none;
       user-select: none;
 
@@ -134,25 +136,19 @@
       line-height: 1.8;
     }
 
-    .runvideo-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 18px;
-    }
-
-    .runvideo-link {
+    .runvideo-back {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 15px;
-      border-radius: 999px;
 
-      color: var(--color-text-muted);
+      padding: 8px 15px;
+      margin-top: 16px;
+
+      border-radius: 999px;
       background: var(--surface-raised);
       box-shadow: var(--shadow-raised);
 
+      color: var(--color-text-muted);
       font-size: 12px;
       font-weight: 600;
       text-decoration: none;
@@ -162,66 +158,209 @@
         transform 180ms ease;
     }
 
-    .runvideo-link:hover {
+    .runvideo-back:hover {
       color: var(--color-blurple);
       transform: translateY(-1px);
     }
 
-    [data-theme="dark"] .runvideo-link:hover {
+    [data-theme="dark"] .runvideo-back:hover {
       color: var(--color-champagne);
     }
 
     /* ========================================================
-       顶部成绩摘要
+       主体卡片
        ======================================================== */
 
-    .runvideo-summary {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
+    .runvideo-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.85fr);
+      gap: 25px;
 
-      padding: 24px 26px;
-      margin-bottom: 22px;
-
-      border-radius: 20px;
-      background: var(--surface-raised);
-      box-shadow: var(--shadow-raised);
-
-      -webkit-backdrop-filter: var(--glass-blur-strong);
-      backdrop-filter: var(--glass-blur-strong);
+      padding: 24px;
+      overflow: hidden;
     }
 
-    .runvideo-summary-left {
+    /* ========================================================
+       左侧视频播放器
+       ======================================================== */
+
+    .runvideo-player-column {
       min-width: 0;
     }
 
-    .runvideo-summary-label {
+    .runvideo-player {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+
+      overflow: hidden;
+      border-radius: 16px;
+      background: #000;
+      box-shadow: var(--shadow-recessed);
+    }
+
+    .runvideo-player video,
+    .runvideo-player iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .runvideo-player video {
+      object-fit: contain;
+    }
+
+    .runvideo-player-state {
+      position: absolute;
+      inset: 0;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+
+      padding: 24px;
+      background: var(--surface-base);
       color: var(--color-text-muted);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.13em;
-      text-transform: uppercase;
+      text-align: center;
     }
 
-    .runvideo-time {
-      margin-top: 7px;
-      font-size: clamp(27px, 5vw, 42px);
-      font-weight: 900;
-      letter-spacing: -0.055em;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.15;
+    .runvideo-player-state strong {
+      margin-bottom: 8px;
+      color: var(--color-text);
+      font-size: 16px;
     }
 
-    .runvideo-summary-right {
+    .runvideo-player-state p {
+      max-width: 400px;
+      margin: 0;
+
+      font-size: 12px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .runvideo-video-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 13px;
+    }
+
+    .runvideo-video-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
+      padding: 7px 13px;
+      border: 1px solid rgba(128, 128, 128, 0.15);
+      border-radius: 999px;
+
+      background: var(--surface-base);
+      box-shadow: none;
+
+      color: var(--color-text-muted);
+      font-size: 11px;
+      font-weight: 600;
+
+      cursor: pointer;
+    }
+
+    .runvideo-video-button.active {
+      color: #fff;
+      background: var(--color-blurple);
+      border-color: transparent;
+    }
+
+    [data-theme="dark"] .runvideo-video-button.active {
+      color: var(--color-night-deep);
+      background: var(--color-champagne);
+    }
+
+    /* ========================================================
+       右侧成绩信息
+       ======================================================== */
+
+    .runvideo-info-column {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* 游戏图标、分类、排名、PB/WR/OLD */
+
+    .runvideo-game-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+
+      min-width: 0;
+      margin-bottom: 25px;
+    }
+
+    .runvideo-game-left {
       display: flex;
       align-items: center;
       gap: 12px;
+      min-width: 0;
+    }
+
+    .runvideo-game-icon {
+      width: 54px;
+      height: 54px;
       flex-shrink: 0;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      overflow: hidden;
+      border-radius: 14px;
+
+      background: var(--surface-base);
+      box-shadow: var(--shadow-raised);
+    }
+
+    .runvideo-game-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .runvideo-game-icon-fallback {
+      color: var(--color-text-muted);
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .runvideo-game-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .runvideo-category {
+      color: var(--color-text);
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .runvideo-rank {
+      color: var(--color-text-muted);
+      font-size: 12px;
+      font-weight: 600;
     }
 
     .runvideo-record {
-      font-size: 24px;
+      flex-shrink: 0;
+
+      font-size: 22px;
       font-weight: 900;
       font-style: italic;
       letter-spacing: -0.06em;
@@ -244,246 +383,203 @@
       opacity: 0.65;
     }
 
-    .runvideo-rank {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    /* LRT、Date、游戏版本 */
 
-      min-width: 65px;
-      min-height: 39px;
-      padding: 7px 12px;
-
-      border-radius: 12px;
-      background: var(--surface-base);
-      box-shadow: var(--shadow-raised);
-
-      font-size: 14px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .runvideo-rank.medal-1 {
-      color: #503100;
-      background: linear-gradient(
-        135deg,
-        #FFF0B8,
-        #E7B84B 48%,
-        #FFE9A0
-      );
-    }
-
-    .runvideo-rank.medal-2 {
-      color: #253347;
-      background: linear-gradient(
-        135deg,
-        #FFFFFF,
-        #C5D0DD 48%,
-        #EDF1F6
-      );
-    }
-
-    .runvideo-rank.medal-3 {
-      color: #4B2413;
-      background: linear-gradient(
-        135deg,
-        #F4C5A2,
-        #C47B4F 48%,
-        #E9AD83
-      );
-    }
-
-    /* ========================================================
-       主体卡片
-       ======================================================== */
-
-    .runvideo-card {
-      padding: 26px;
-      margin-bottom: 22px;
-      overflow: hidden;
-    }
-
-    .runvideo-section-title {
-      margin: 0 0 18px;
-      font-size: 18px;
-      font-weight: 700;
-    }
-
-    .runvideo-section-subtitle {
-      margin-top: -10px;
-      margin-bottom: 18px;
-      color: var(--color-text-muted);
-      font-size: 12px;
-    }
-
-    /* ========================================================
-       视频播放器
-       ======================================================== */
-
-    .runvideo-player {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      overflow: hidden;
-
-      border-radius: 16px;
-      background: #000;
-      box-shadow: var(--shadow-recessed);
-    }
-
-    .runvideo-player video,
-    .runvideo-player iframe {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      background: #000;
-    }
-
-    .runvideo-player video {
-      object-fit: contain;
-    }
-
-    .runvideo-player-state {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-
+    .runvideo-meta-list {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-
-      padding: 24px;
-      background: var(--surface-base);
-      color: var(--color-text-muted);
-      text-align: center;
+      gap: 17px;
     }
 
-    .runvideo-player-state strong {
-      margin-bottom: 8px;
-      color: var(--color-text);
-      font-size: 16px;
-    }
-
-    .runvideo-player-state p {
-      max-width: 500px;
-      margin: 0;
-      font-size: 12px;
-      line-height: 1.8;
-      overflow-wrap: anywhere;
-    }
-
-    .runvideo-external {
-      display: inline-flex;
-      margin-top: 15px;
-      padding: 9px 17px;
-      border-radius: 999px;
-
-      color: #fff;
-      background: var(--color-blurple);
-
-      font-size: 12px;
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    [data-theme="dark"] .runvideo-external {
-      color: var(--color-night-deep);
-      background: var(--color-champagne);
-    }
-
-    .runvideo-video-list {
+    .runvideo-meta-item {
       display: flex;
-      gap: 9px;
-      flex-wrap: wrap;
-      margin-top: 15px;
-    }
-
-    .runvideo-video-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-
-      padding: 8px 14px;
-      border-radius: 999px;
-
-      border: 1px solid rgba(128, 128, 128, 0.15);
-      background: var(--surface-base);
-      box-shadow: none;
-
-      color: var(--color-text-muted);
-      font-size: 12px;
-      font-weight: 600;
-
-      cursor: pointer;
-      transition:
-        background 180ms ease,
-        color 180ms ease;
-    }
-
-    .runvideo-video-button.active {
-      color: #fff;
-      background: var(--color-blurple);
-      border-color: transparent;
-    }
-
-    [data-theme="dark"] .runvideo-video-button.active {
-      color: var(--color-night-deep);
-      background: var(--color-champagne);
-    }
-
-    /* ========================================================
-       成绩信息
-       ======================================================== */
-
-    .runvideo-info-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 13px;
-    }
-
-    .runvideo-info-item {
+      flex-direction: column;
+      gap: 5px;
       min-width: 0;
-      padding: 15px 17px;
-
-      border-radius: 14px;
-      background: rgba(128, 128, 128, 0.055);
     }
 
-    [data-theme="dark"] .runvideo-info-item {
-      background: rgba(255, 255, 255, 0.035);
-    }
-
-    .runvideo-info-label {
-      margin-bottom: 7px;
+    .runvideo-meta-label {
       color: var(--color-text-muted);
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.09em;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
     }
 
-    .runvideo-info-value {
+    .runvideo-meta-value {
+      color: var(--color-text);
+      font-size: 14px;
+      font-weight: 650;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .runvideo-meta-value.lrt {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 900;
+      letter-spacing: -0.045em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .runvideo-meta-value.date {
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .runvideo-meta-value.patch {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    /* ========================================================
+       原视频入口按钮
+       ======================================================== */
+
+    .runvideo-original {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 13px;
+
+      width: 100%;
+      min-height: 62px;
+      padding: 11px 16px;
+      margin-top: auto;
+
+      border: 1px solid rgba(128, 128, 128, 0.12);
+      border-radius: 15px;
+
+      background: var(--surface-raised);
+      box-shadow: var(--shadow-raised);
+
+      color: var(--color-text);
+      text-decoration: none;
+
+      transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        border-color 180ms ease;
+
+      cursor: pointer;
+    }
+
+    .runvideo-original:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-blurple);
+      box-shadow: var(--shadow-raised);
+    }
+
+    [data-theme="dark"] .runvideo-original:hover {
+      border-color: var(--color-champagne);
+    }
+
+    /* 始终保持浅色的圆形图标背景 */
+
+    .runvideo-original-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+
+      border-radius: 50%;
+      background: #FFFFFF;
+      color: #292929;
+    }
+
+    .runvideo-original-icon svg {
+      display: block;
+      width: 21px;
+      height: 21px;
+    }
+
+    .runvideo-original-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .runvideo-original-title {
       color: var(--color-text);
       font-size: 13px;
+      font-weight: 800;
+    }
+
+    .runvideo-original-platform {
+      color: var(--color-text-muted);
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+    .runvideo-original-arrow {
+      margin-left: auto;
+      color: var(--color-text-muted);
+      font-size: 17px;
+    }
+
+    .runvideo-original.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* ========================================================
+       其他成绩信息
+       ======================================================== */
+
+    .runvideo-extra {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+
+      margin-top: 22px;
+    }
+
+    .runvideo-extra-item {
+      min-width: 0;
+      padding: 14px 16px;
+
+      border-radius: 13px;
+      background: rgba(128, 128, 128, 0.055);
+    }
+
+    [data-theme="dark"] .runvideo-extra-item {
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .runvideo-extra-label {
+      margin-bottom: 6px;
+
+      color: var(--color-text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .runvideo-extra-value {
+      color: var(--color-text);
+      font-size: 12px;
       font-weight: 600;
       line-height: 1.6;
       overflow-wrap: anywhere;
     }
 
-    .runvideo-info-value a {
-      color: var(--color-blurple);
-      text-decoration: none;
-    }
-
-    [data-theme="dark"] .runvideo-info-value a {
-      color: var(--color-champagne);
-    }
-
     /* ========================================================
-       规则 / 变量
+       变量与备注
        ======================================================== */
+
+    .runvideo-section {
+      margin-top: 22px;
+      padding: 23px 25px;
+    }
+
+    .runvideo-section-title {
+      margin: 0 0 16px;
+      font-size: 17px;
+      font-weight: 700;
+    }
 
     .runvideo-variable-list {
       display: flex;
@@ -518,13 +614,9 @@
       overflow-wrap: anywhere;
     }
 
-    /* ========================================================
-       备注
-       ======================================================== */
-
     .runvideo-comment {
-      padding: 17px 19px;
-      border-radius: 14px;
+      padding: 16px 18px;
+      border-radius: 13px;
 
       background: rgba(128, 128, 128, 0.055);
       color: var(--color-text);
@@ -594,11 +686,16 @@
       }
 
       .runvideo-card {
-        padding: 21px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
       }
 
-      .runvideo-summary {
-        padding: 20px;
+      .runvideo-info-column {
+        gap: 0;
+      }
+
+      .runvideo-original {
+        margin-top: 24px;
       }
     }
 
@@ -608,27 +705,25 @@
       }
 
       .runvideo-card {
-        padding: 17px;
+        padding: 15px;
+        gap: 20px;
       }
 
-      .runvideo-summary {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 14px;
+      .runvideo-game-icon {
+        width: 47px;
+        height: 47px;
       }
 
-      .runvideo-summary-right {
-        width: 100%;
-        justify-content: flex-start;
+      .runvideo-game-row {
+        margin-bottom: 20px;
       }
 
-      .runvideo-info-grid {
+      .runvideo-extra {
         grid-template-columns: 1fr;
       }
 
-      .runvideo-variable {
-        flex: 1;
-        min-width: 110px;
+      .runvideo-section {
+        padding: 18px;
       }
     }
 
@@ -665,27 +760,12 @@
       </h1>
 
       <div class="runvideo-subtitle" id="pageSubtitle">
-        请稍候，正在获取 Speedrun.com 数据。
+        正在获取 Speedrun.com 数据。
       </div>
 
-      <div class="runvideo-actions">
-
-        <a class="runvideo-link" href="/runlist">
-          ← 返回成绩列表
-        </a>
-
-        <a
-          class="runvideo-link"
-          id="sourceLink"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-          style="display:none;"
-        >
-          Speedrun.com 原始页面 ↗
-        </a>
-
-      </div>
+      <a class="runvideo-back" href="/runlist">
+        ← 返回成绩列表
+      </a>
 
     </section>
 
@@ -711,76 +791,211 @@
 
     <div id="runContent" style="display:none;">
 
-      <!-- 成绩摘要 -->
+      <!-- 播放器 + 右侧成绩信息 -->
 
-      <section class="runvideo-summary">
+      <section class="card card-static runvideo-card">
 
-        <div class="runvideo-summary-left">
+        <!-- 左侧视频播放器 -->
 
-          <div class="runvideo-summary-label">
-            Load Removed Time
+        <div class="runvideo-player-column">
+
+          <div class="runvideo-player" id="videoPlayer">
+
+            <div class="runvideo-player-state">
+              <strong>正在加载视频</strong>
+              <p>请稍候……</p>
+            </div>
+
           </div>
 
-          <div class="runvideo-time" id="summaryTime">
-            —
-          </div>
+          <div
+            class="runvideo-video-list"
+            id="videoList"
+            style="display:none;"
+          ></div>
 
         </div>
 
-        <div class="runvideo-summary-right">
 
-          <div class="runvideo-record" id="recordType">
-            —
+        <!-- 右侧成绩信息 -->
+
+        <div class="runvideo-info-column">
+
+          <!-- 第一行：游戏图标 + 分类 + 排名 + WR/PB/OLD -->
+
+          <div class="runvideo-game-row">
+
+            <div class="runvideo-game-left">
+
+              <div class="runvideo-game-icon">
+
+                <img
+                  id="gameIcon"
+                  src="/src/speedrun/hk.ico"
+                  alt="游戏图标"
+                >
+
+                <span
+                  class="runvideo-game-icon-fallback"
+                  id="gameIconFallback"
+                  style="display:none;"
+                >?</span>
+
+              </div>
+
+              <div class="runvideo-game-meta">
+
+                <div
+                  class="runvideo-category"
+                  id="categoryName"
+                >
+                  —
+                </div>
+
+                <div
+                  class="runvideo-rank"
+                  id="rankValue"
+                >
+                  世界排名 —
+                </div>
+
+              </div>
+
+            </div>
+
+            <div
+              class="runvideo-record"
+              id="recordType"
+            >
+              —
+            </div>
+
           </div>
 
-          <div class="runvideo-rank" id="rankValue">
-            —
+
+          <!-- 第二行：LRT / Date / 游戏版本 -->
+
+          <div class="runvideo-meta-list">
+
+            <div class="runvideo-meta-item">
+
+              <div class="runvideo-meta-label">
+                Load Removed Time
+              </div>
+
+              <div
+                class="runvideo-meta-value lrt"
+                id="summaryTime"
+              >
+                —
+              </div>
+
+            </div>
+
+
+            <div class="runvideo-meta-item">
+
+              <div class="runvideo-meta-label">
+                Date
+              </div>
+
+              <div
+                class="runvideo-meta-value date"
+                id="summaryDate"
+              >
+                —
+              </div>
+
+            </div>
+
+
+            <div class="runvideo-meta-item">
+
+              <div class="runvideo-meta-label">
+                游戏版本
+              </div>
+
+              <div
+                class="runvideo-meta-value patch"
+                id="summaryPatch"
+              >
+                —
+              </div>
+
+            </div>
+
           </div>
+
+
+          <!-- 最下方：原视频入口 -->
+
+          <a
+            class="runvideo-original disabled"
+            id="originalVideo"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="原视频入口"
+          >
+
+            <span class="runvideo-original-icon" id="originalIcon">
+
+              <!-- 默认电视图标 -->
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="6" width="18" height="14" rx="2"/>
+                <path d="M8 2l4 4 4-4"/>
+                <path d="M8 11h8"/>
+              </svg>
+
+            </span>
+
+            <span class="runvideo-original-text">
+
+              <span class="runvideo-original-title">
+                原视频入口
+              </span>
+
+              <span
+                class="runvideo-original-platform"
+                id="originalPlatform"
+              >
+                暂无视频链接
+              </span>
+
+            </span>
+
+            <span class="runvideo-original-arrow">
+              ↗
+            </span>
+
+          </a>
 
         </div>
 
       </section>
 
 
-      <!-- 视频播放器 -->
+      <!-- 其他成绩信息 -->
 
-      <section class="card card-static runvideo-card">
+      <section class="card card-static runvideo-section">
 
         <h2 class="runvideo-section-title">
-          视频回放
+          其他成绩信息
         </h2>
-
-        <div class="runvideo-section-subtitle">
-          RECORD VIDEO
-        </div>
-
-        <div class="runvideo-player" id="videoPlayer">
-
-          <div class="runvideo-player-state">
-            <strong>正在加载视频</strong>
-            <p>请稍候……</p>
-          </div>
-
-        </div>
 
         <div
-          class="runvideo-video-list"
-          id="videoList"
-          style="display:none;"
+          class="runvideo-extra"
+          id="extraInfo"
         ></div>
-
-      </section>
-
-
-      <!-- 基础成绩信息 -->
-
-      <section class="card card-static runvideo-card">
-
-        <h2 class="runvideo-section-title">
-          成绩信息
-        </h2>
-
-        <div class="runvideo-info-grid" id="basicInfo"></div>
 
       </section>
 
@@ -788,7 +1003,7 @@
       <!-- 分类规则 -->
 
       <section
-        class="card card-static runvideo-card"
+        class="card card-static runvideo-section"
         id="rulesSection"
         style="display:none;"
       >
@@ -797,7 +1012,10 @@
           分类与规则
         </h2>
 
-        <div class="runvideo-variable-list" id="ruleList"></div>
+        <div
+          class="runvideo-variable-list"
+          id="ruleList"
+        ></div>
 
       </section>
 
@@ -805,7 +1023,7 @@
       <!-- 其他变量 -->
 
       <section
-        class="card card-static runvideo-card"
+        class="card card-static runvideo-section"
         id="variablesSection"
         style="display:none;"
       >
@@ -814,7 +1032,10 @@
           其他成绩参数
         </h2>
 
-        <div class="runvideo-variable-list" id="variableList"></div>
+        <div
+          class="runvideo-variable-list"
+          id="variableList"
+        ></div>
 
       </section>
 
@@ -822,7 +1043,7 @@
       <!-- 成绩备注 -->
 
       <section
-        class="card card-static runvideo-card"
+        class="card card-static runvideo-section"
         id="commentSection"
         style="display:none;"
       >
@@ -831,7 +1052,10 @@
           成绩备注
         </h2>
 
-        <div class="runvideo-comment" id="commentContent"></div>
+        <div
+          class="runvideo-comment"
+          id="commentContent"
+        ></div>
 
       </section>
 
@@ -906,21 +1130,15 @@
       }
 
 
-      function getStatus(run) {
-        const status = run.status;
-
-        if (status && typeof status === 'object') {
-          return String(status.status || '').toLowerCase();
-        }
-
-        return String(status || '').toLowerCase();
-      }
-
-
       function getRank(run) {
-        const value = Number(run.Rank ?? run.place);
+        const value = Number(
+          run.Rank ?? run.place
+        );
 
-        if (!Number.isFinite(value) || value < 1) {
+        if (
+          !Number.isFinite(value) ||
+          value < 1
+        ) {
           return null;
         }
 
@@ -928,116 +1146,208 @@
       }
 
 
+      function getRecordType(run) {
+        const rank = getRank(run);
+
+        if (rank === 1) {
+          return 'wr';
+        }
+
+        if (rank !== null) {
+          return 'pb';
+        }
+
+        return 'old';
+      }
+
+
       function formatRank(rank) {
-        if (rank === null) return 'Old';
-        if (rank === 1) return '1st';
-        if (rank === 2) return '2nd';
-        if (rank === 3) return '3rd';
+        if (rank === null) {
+          return 'Old';
+        }
+
+        if (rank === 1) {
+          return '1st';
+        }
+
+        if (rank === 2) {
+          return '2nd';
+        }
+
+        if (rank === 3) {
+          return '3rd';
+        }
 
         return `#${rank}`;
       }
 
 
       function formatDate(value) {
-        if (!value) return '—';
+        if (!value) {
+          return '—';
+        }
 
         const date = new Date(value);
 
         if (Number.isNaN(date.getTime())) {
-          return String(value);
+          return '—';
         }
 
-        return date.toLocaleDateString('zh-CN', {
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit'
-        });
+        const year = String(
+          date.getFullYear()
+        ).slice(-2);
+
+        const month = String(
+          date.getMonth() + 1
+        ).padStart(2, '0');
+
+        const day = String(
+          date.getDate()
+        ).padStart(2, '0');
+
+        return `${year}/${month}/${day}`;
       }
 
 
       function formatDateTime(value) {
-        if (!value) return '—';
+        if (!value) {
+          return '—';
+        }
 
         const date = new Date(value);
 
         if (Number.isNaN(date.getTime())) {
-          return String(value);
+          return '—';
         }
 
         return date.toLocaleString('zh-CN');
       }
 
 
-      function formatPlatform(system) {
-        if (!system || typeof system !== 'object') {
-          return '—';
+      function getGameIcon(gameName) {
+        if (/Silksong/i.test(gameName || '')) {
+          return '/src/speedrun/hks.ico';
         }
 
-        const parts = [];
-
-        if (system.platform) {
-          parts.push(
-            typeof system.platform === 'object'
-              ? system.platform.name || system.platform.id || '未知平台'
-              : system.platform
-          );
+        if (/Hollow Knight/i.test(gameName || '')) {
+          return '/src/speedrun/hk.ico';
         }
 
-        if (system.region) {
-          parts.push(system.region);
-        }
-
-        if (system.emulated === true) {
-          parts.push('模拟器');
-        }
-
-        return parts.length
-          ? parts.join(' · ')
-          : '—';
+        return null;
       }
 
 
-      function getPlayerName(players, playerData) {
-        if (!Array.isArray(players) || !players.length) {
-          return playerData?.name || '未知玩家';
+      function getPlatformName(url) {
+        if (!url) {
+          return '未知平台';
         }
 
-        return players.map(player => {
-          if (player.rel === 'guest') {
-            return player.name || 'Guest';
+        try {
+          const hostname = new URL(url).hostname.toLowerCase();
+
+          if (
+            hostname.includes('bilibili.com') ||
+            hostname.includes('b23.tv')
+          ) {
+            return '哔哩哔哩';
           }
 
           if (
-            player.id &&
-            playerData &&
-            player.id === playerData.id
+            hostname.includes('youtube.com') ||
+            hostname.includes('youtu.be')
           ) {
-            return playerData.name;
+            return 'YouTube';
           }
 
-          return player.name || player.id || '未知玩家';
-        }).join('、');
+          if (hostname.includes('twitch.tv')) {
+            return 'Twitch';
+          }
+
+          if (hostname.includes('vimeo.com')) {
+            return 'Vimeo';
+          }
+
+          return hostname.replace(/^www\./, '');
+
+        } catch (_) {
+          return '外部视频';
+        }
+      }
+
+
+      function getPlatformIcon(url) {
+        const platform = getPlatformName(url);
+
+        const icons = {
+          '哔哩哔哩': `
+            <svg viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round">
+              <rect x="3" y="7" width="18" height="14" rx="3"/>
+              <path d="M8 3l3 4M16 3l-3 4"/>
+              <path d="M9 12v3M15 12v3"/>
+            </svg>
+          `,
+
+          'YouTube': `
+            <svg viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true">
+              <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.2 3.6-6.2 3.6Z"/>
+            </svg>
+          `,
+
+          'Twitch': `
+            <svg viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M4 3h17v12l-5 5h-4l-3 3v-3H4V3Z"/>
+              <path d="M10 8v5M16 8v5"/>
+            </svg>
+          `,
+
+          'Vimeo': `
+            <svg viewBox="0 0 24 24"
+              fill="currentColor">
+              <path d="M22.8 7.2c-.1 3-2.2 7-6.2 12-4 5-7.4 5.5-10.1 1.3C5 18.6 3.6 11.4 2 10.2c-.8-.6-1.8.1-3 1l-1.1-1.4 4.6-4.2c2.3-2 4-2.2 5.1-.1.8 1.5 1.3 4 1.7 7.5.4 3.2 1.1 4.8 2.1 4.8 1.6 0 3.5-2.7 5.6-8.1.8-2.1.6-3.1-.8-3.1-.7 0-1.6.5-2.5 1.5 1.6-5.2 4.2-7.7 7.7-7.5 2.6.1 3.8 2 3.4 5.6Z"/>
+            </svg>
+          `
+        };
+
+        return icons[platform] || `
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="6" width="18" height="14" rx="2"/>
+            <path d="M8 2l4 4 4-4"/>
+            <path d="M8 11h8"/>
+          </svg>
+        `;
       }
 
 
       function createInfoItem(label, value) {
-        if (
-          value === null ||
-          value === undefined ||
-          value === ''
-        ) {
-          value = '—';
-        }
-
         return `
-          <div class="runvideo-info-item">
+          <div class="runvideo-extra-item">
 
-            <div class="runvideo-info-label">
+            <div class="runvideo-extra-label">
               ${escapeHtml(label)}
             </div>
 
-            <div class="runvideo-info-value">
-              ${escapeHtml(value)}
+            <div class="runvideo-extra-value">
+              ${escapeHtml(value || '—')}
             </div>
 
           </div>
@@ -1070,86 +1380,109 @@
 
       function renderRank(run) {
         const rank = getRank(run);
-
-        const recordType = rank === 1
-          ? 'wr'
-          : rank !== null
-            ? 'pb'
-            : 'old';
+        const type = getRecordType(run);
 
         const recordElement = document.getElementById(
           'recordType'
         );
 
         recordElement.textContent =
-          recordType === 'wr'
-            ? 'WR'
-            : recordType === 'pb'
-              ? 'PB'
-              : 'OLD';
+          type.toUpperCase();
 
         recordElement.className =
-          `runvideo-record ${recordType}`;
+          `runvideo-record ${type}`;
 
-        const rankElement = document.getElementById(
+        document.getElementById(
           'rankValue'
-        );
-
-        rankElement.textContent = formatRank(rank);
-
-        rankElement.className = 'runvideo-rank';
-
-        if (rank === 1) {
-          rankElement.classList.add('medal-1');
-        } else if (rank === 2) {
-          rankElement.classList.add('medal-2');
-        } else if (rank === 3) {
-          rankElement.classList.add('medal-3');
-        }
+        ).textContent =
+          rank === null
+            ? '历史成绩'
+            : `世界排名 ${formatRank(rank)}`;
       }
 
 
       // ======================================================
-      // 4. 成绩基础信息
+      // 4. 游戏图标
       // ======================================================
 
-      function renderBasicInfo(game, category, run, playerData) {
-        const status = getStatus(run);
+      function renderGameIcon(gameName) {
+        const image = document.getElementById(
+          'gameIcon'
+        );
 
-        const statusText = status
-          ? status.toUpperCase()
-          : 'UNKNOWN';
+        const fallback = document.getElementById(
+          'gameIconFallback'
+        );
 
-        const statusObject =
-          run.status && typeof run.status === 'object'
-            ? run.status
-            : {};
+        const icon = getGameIcon(gameName);
+
+        if (!icon) {
+          image.style.display = 'none';
+          fallback.style.display = '';
+          fallback.textContent =
+            String(gameName || '?').trim().charAt(0).toUpperCase();
+
+          return;
+        }
+
+        image.style.display = '';
+        fallback.style.display = 'none';
+        image.src = icon;
+
+        image.onerror = () => {
+          image.style.display = 'none';
+          fallback.style.display = '';
+          fallback.textContent =
+            String(gameName || '?').trim().charAt(0).toUpperCase();
+        };
+      }
+
+
+      // ======================================================
+      // 5. 其他成绩信息
+      // ======================================================
+
+      function renderExtraInfo(game, category, run) {
+        const status = run.status;
+
+        const statusText =
+          status && typeof status === 'object'
+            ? String(status.status || 'UNKNOWN').toUpperCase()
+            : String(status || 'UNKNOWN').toUpperCase();
+
+        const system = run.system || {};
+
+        const platform = system.platform &&
+          typeof system.platform === 'object'
+            ? system.platform.name || system.platform.id
+            : system.platform;
+
+        const systemText = [
+          platform,
+          system.region,
+          system.emulated === true ? '模拟器' : null
+        ].filter(Boolean).join(' · ');
 
         const info = [
-          ['游戏', game.name || 'Unknown'],
-          ['分类', category.name || run.Category || 'Unknown'],
-          ['世界排名', formatRank(getRank(run))],
-          ['Load Removed Time', run.LRT || '—'],
-          ['Real Time Attack', run.RTA || '—'],
-          ['提交日期', formatDate(run.Date || run.date)],
-          ['提交时间', formatDateTime(run.submitted)],
+          ['游戏', game.name],
+          ['分类', category.name || run.Category],
+          ['Real Time Attack', run.RTA],
           ['审核状态', statusText],
-          ['审核者', statusObject.examiner || '—'],
-          ['玩家', getPlayerName(run.players, playerData)],
-          ['游戏版本', run.Patch || '—'],
-          ['平台', formatPlatform(run.system)]
+          ['提交日期', formatDateTime(run.submitted)],
+          ['平台', systemText],
+          ['成绩 ID', run.id]
         ];
 
         document.getElementById(
-          'basicInfo'
-        ).innerHTML = info
-          .map(item => createInfoItem(item[0], item[1]))
-          .join('');
+          'extraInfo'
+        ).innerHTML = info.map(item => {
+          return createInfoItem(item[0], item[1]);
+        }).join('');
       }
 
 
       // ======================================================
-      // 5. 分类规则与变量
+      // 6. 分类规则与变量
       // ======================================================
 
       function renderVariables(run) {
@@ -1161,27 +1494,7 @@
           subcategories.map(item => item.id)
         );
 
-        const variableValues =
-          run.VariableValues &&
-          typeof run.VariableValues === 'object'
-            ? run.VariableValues
-            : {};
-
-        const rules = [];
-
-        if (run.Category) {
-          rules.push({
-            name: 'Category',
-            value: run.Category
-          });
-        }
-
-        for (const item of subcategories) {
-          rules.push({
-            name: item.name || 'Subcategory',
-            value: item.value
-          });
-        }
+        const rules = subcategories;
 
         if (rules.length) {
           document.getElementById(
@@ -1194,7 +1507,7 @@
             <div class="runvideo-variable">
 
               <div class="runvideo-variable-name">
-                ${escapeHtml(item.name)}
+                ${escapeHtml(item.name || 'Subcategory')}
               </div>
 
               <div class="runvideo-variable-value">
@@ -1205,13 +1518,21 @@
           `).join('');
         }
 
+        const variableValues =
+          run.VariableValues &&
+          typeof run.VariableValues === 'object'
+            ? run.VariableValues
+            : {};
+
         const variables = Object.entries(variableValues)
           .filter(([id, item]) => {
             return (
               item &&
               item.value !== null &&
               item.value !== undefined &&
-              !subcategoryIds.has(id)
+              !subcategoryIds.has(id) &&
+              String(item.name || '').toLowerCase() !== 'patch' &&
+              String(item.name || '').toLowerCase() !== 'version'
             );
           })
           .map(([, item]) => item);
@@ -1241,112 +1562,115 @@
 
 
       // ======================================================
-      // 6. 视频地址处理
+      // 7. 原视频入口
       // ======================================================
 
-      function getVideoEmbedUrl(video) {
-        if (!video || !video.url) {
-          return null;
+      function renderOriginalVideo(videos) {
+        const link = document.getElementById(
+          'originalVideo'
+        );
+
+        const platformElement = document.getElementById(
+          'originalPlatform'
+        );
+
+        const iconElement = document.getElementById(
+          'originalIcon'
+        );
+
+        const video = Array.isArray(videos)
+          ? videos.find(item => item && item.url)
+          : null;
+
+        if (!video) {
+          link.classList.add('disabled');
+          link.removeAttribute('href');
+
+          platformElement.textContent = '暂无视频链接';
+
+          return;
         }
 
-        const uri = video.url;
+        const url = video.url;
 
-        let url;
+        link.href = url;
+        link.classList.remove('disabled');
 
-        try {
-          url = new URL(uri);
-        } catch (_) {
-          return null;
-        }
+        platformElement.textContent =
+          `前往 ${getPlatformName(url)}`;
 
-        if (!['http:', 'https:'].includes(url.protocol)) {
-          return null;
-        }
-
-        const host = url.hostname.toLowerCase();
-
-        // Bilibili
-        if (
-          host === 'player.bilibili.com' &&
-          url.pathname.includes('player.html')
-        ) {
-          return uri;
-        }
-
-        if (
-          host === 'bilibili.com' ||
-          host.endsWith('.bilibili.com')
-        ) {
-          const match = url.pathname.match(
-            /\/video\/(BV[a-zA-Z0-9]+)/
-          );
-
-          if (match) {
-            return (
-              'https://player.bilibili.com/player.html?bvid=' +
-              encodeURIComponent(match[1])
-            );
-          }
-        }
-
-        // 由后端识别的视频平台
-        if (video.embedUrl) {
-          return video.embedUrl;
-        }
-
-        return null;
+        iconElement.innerHTML =
+          getPlatformIcon(url);
       }
 
 
-      function isDirectVideo(video) {
-        return video.type === 'direct' ||
-          /\.(mp4|webm|ogg|m3u8)(?:$|\?)/i.test(
-            video.url || ''
-          );
-      }
+      // ======================================================
+      // 8. 视频播放器
+      // ======================================================
 
 
-      function renderPlayer(video, index) {
-        if (!video || !video.url) {
+      function renderPlayer(video) {
+        if (!video) {
           videoPlayer.innerHTML = `
             <div class="runvideo-player-state">
-              <strong>视频链接不可用</strong>
-              <p>当前成绩没有可用的视频地址。</p>
+              <strong>暂无可播放视频</strong>
+              <p>该成绩没有有效的视频地址。</p>
             </div>
           `;
 
           return;
         }
 
-        const embedUrl = getVideoEmbedUrl(video);
+        const videoUrl = video.url || video.uri;
 
-        // 直接媒体文件
-        if (isDirectVideo(video)) {
+        if (!videoUrl) {
           videoPlayer.innerHTML = `
-            <video
-              controls
-              preload="metadata"
-              playsinline
-              src="${escapeHtml(video.url)}"
-            ></video>
+            <div class="runvideo-player-state">
+              <strong>视频地址无效</strong>
+              <p>没有获取到有效的视频链接。</p>
+            </div>
           `;
-
-          const player = videoPlayer.querySelector('video');
-
-          player.addEventListener('error', () => {
-            renderExternalFallback(video);
-          });
 
           return;
         }
 
-        // 支持 iframe 的平台
-        if (embedUrl) {
+        let parsedUrl;
+
+        try {
+          parsedUrl = new URL(videoUrl);
+        } catch (_) {
+          videoPlayer.innerHTML = `
+            <div class="runvideo-player-state">
+              <strong>视频地址无效</strong>
+              <p>无法解析视频链接。</p>
+            </div>
+          `;
+
+          return;
+        }
+
+        if (
+          !['http:', 'https:'].includes(parsedUrl.protocol)
+        ) {
+          videoPlayer.innerHTML = `
+            <div class="runvideo-player-state">
+              <strong>视频地址无效</strong>
+              <p>不支持该视频地址协议。</p>
+            </div>
+          `;
+
+          return;
+        }
+
+        // Bilibili 嵌入式播放器
+        if (
+          parsedUrl.hostname === 'player.bilibili.com'
+        ) {
           videoPlayer.innerHTML = `
             <iframe
-              src="${escapeHtml(embedUrl)}"
-              title="Speedrun 视频"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              src="${escapeHtml(parsedUrl.href)}"
+              title="哔哩哔哩视频播放器"
+              allow="autoplay; fullscreen; picture-in-picture"
               allowfullscreen
               referrerpolicy="strict-origin-when-cross-origin"
             ></iframe>
@@ -1355,37 +1679,64 @@
           return;
         }
 
-        // 其他外部视频
-        renderExternalFallback(video);
-      }
+        // 后端已经处理好的嵌入地址
+        if (video.embedUrl) {
+          let embedUrl;
 
+          try {
+            embedUrl = new URL(video.embedUrl);
+          } catch (_) {
+            embedUrl = null;
+          }
 
-      function renderExternalFallback(video) {
+          if (
+            embedUrl &&
+            ['http:', 'https:'].includes(embedUrl.protocol)
+          ) {
+            videoPlayer.innerHTML = `
+              <iframe
+                src="${escapeHtml(embedUrl.href)}"
+                title="Speedrun 视频"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin"
+              ></iframe>
+            `;
+
+            return;
+          }
+        }
+
+        // 直接视频文件
+        if (
+          video.type === 'direct' ||
+          /\.(mp4|webm|ogg|m3u8)(?:$|\?)/i.test(videoUrl)
+        ) {
+          videoPlayer.innerHTML = `
+            <video
+              controls
+              preload="metadata"
+              playsinline
+              src="${escapeHtml(videoUrl)}"
+            ></video>
+          `;
+
+          return;
+        }
+
+        // 暂不支持内嵌的平台
         videoPlayer.innerHTML = `
           <div class="runvideo-player-state">
-
-            <strong>该视频暂不支持网页内嵌播放</strong>
-
+            <strong>该平台暂不支持网页内嵌播放</strong>
             <p>
-              可以通过下面的按钮前往视频原始地址观看。
+              可以通过右侧的原视频入口前往原始视频页面观看。
             </p>
-
-            <a
-              class="runvideo-external"
-              href="${escapeHtml(video.url)}"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              打开原始视频 ↗
-            </a>
-
           </div>
         `;
       }
 
-
       // ======================================================
-      // 7. 视频列表
+      // 9. 视频列表
       // ======================================================
 
       function renderVideos(videos) {
@@ -1395,20 +1746,18 @@
             })
           : [];
 
+        renderOriginalVideo(validVideos);
+
         if (!validVideos.length) {
           videoList.style.display = 'none';
-
-          videoPlayer.innerHTML = `
-            <div class="runvideo-player-state">
-              <strong>暂无视频</strong>
-              <p>这条成绩没有提交可播放的视频。</p>
-            </div>
-          `;
-
+          renderPlayer(null);
           return;
         }
 
-        videoList.style.display = 'flex';
+        videoList.style.display =
+          validVideos.length > 1
+            ? 'flex'
+            : 'none';
 
         videoList.innerHTML = validVideos.map((video, index) => `
           <button
@@ -1437,16 +1786,16 @@
               );
             });
 
-            renderPlayer(validVideos[index], index);
+            renderPlayer(validVideos[index]);
           });
         });
 
-        renderPlayer(validVideos[0], 0);
+        renderPlayer(validVideos[0]);
       }
 
 
       // ======================================================
-      // 8. 读取成绩
+      // 10. API
       // ======================================================
 
       async function fetchJson(url) {
@@ -1486,6 +1835,99 @@
       }
 
 
+      // ======================================================
+      // 11. 渲染成绩页面
+      // ======================================================
+
+      function renderPage(
+        game,
+        category,
+        run,
+        videoData
+      ) {
+        loadingState.style.display = 'none';
+        errorState.style.display = 'none';
+        runContent.style.display = 'block';
+
+        const gameName = game.name || 'Unknown';
+        const categoryName =
+          category.name ||
+          run.Category ||
+          'Unknown';
+
+        document.title =
+          `${categoryName} · ${gameName} · 猴几切片组`;
+
+        document.getElementById(
+          'pageTitle'
+        ).textContent = gameName;
+
+        document.getElementById(
+          'pageSubtitle'
+        ).textContent =
+          `${categoryName} · Speedrun Record`;
+
+        document.getElementById(
+          'categoryName'
+        ).textContent = categoryName;
+
+        // 游戏图标
+        renderGameIcon(gameName);
+
+        // 排名与纪录类型
+        renderRank(run);
+
+        // LRT
+        document.getElementById(
+          'summaryTime'
+        ).textContent = run.LRT || '—';
+
+        // Date
+        document.getElementById(
+          'summaryDate'
+        ).textContent = formatDate(
+          run.Date || run.date
+        );
+
+        // 游戏版本
+        document.getElementById(
+          'summaryPatch'
+        ).textContent = run.Patch || '—';
+
+        // 其他信息
+        renderExtraInfo(
+          game,
+          category,
+          run
+        );
+
+        // 分类变量
+        renderVariables(run);
+
+        // 成绩备注
+        if (run.comment) {
+          document.getElementById(
+            'commentSection'
+          ).style.display = '';
+
+          document.getElementById(
+            'commentContent'
+          ).textContent = run.comment;
+        }
+
+        // 视频
+        const videos = Array.isArray(videoData.run?.videoList)
+          ? videoData.run.videoList
+          : [];
+
+        renderVideos(videos);
+      }
+
+
+      // ======================================================
+      // 12. 加载成绩
+      // ======================================================
+
       async function loadRun() {
         const params = new URLSearchParams(
           window.location.search
@@ -1498,7 +1940,7 @@
 
         if (!runId) {
           showError(
-            '缺少成绩 ID，请从成绩列表中重新进入。'
+            '缺少成绩 ID，请从成绩列表重新进入。'
           );
 
           return;
@@ -1525,15 +1967,16 @@
           const run = detail.run || {};
 
           if (!run.id) {
-            throw new Error('服务器没有返回有效的成绩信息。');
+            throw new Error(
+              '服务器没有返回有效的成绩信息。'
+            );
           }
 
           renderPage(
             game,
             category,
             run,
-            videoData,
-            detail.player || null
+            videoData
           );
 
         } catch (error) {
@@ -1542,95 +1985,15 @@
             error
           );
 
-          showError(error.message || '获取成绩失败。');
+          showError(
+            error.message || '获取成绩失败。'
+          );
         }
       }
 
 
       // ======================================================
-      // 9. 渲染页面
-      // ======================================================
-
-      function renderPage(
-        game,
-        category,
-        run,
-        videoData,
-        playerData
-      ) {
-        loadingState.style.display = 'none';
-        errorState.style.display = 'none';
-        runContent.style.display = 'block';
-
-        const gameName = game.name || 'Unknown';
-        const categoryName =
-          category.name ||
-          run.Category ||
-          'Unknown';
-
-        const title =
-          `${categoryName} · ${run.LRT || '未知成绩'}`;
-
-        document.title =
-          `${title} · ${gameName} · 猴几切片组`;
-
-        document.getElementById(
-          'pageTitle'
-        ).textContent = title;
-
-        document.getElementById(
-          'pageSubtitle'
-        ).textContent = gameName;
-
-        document.getElementById(
-          'summaryTime'
-        ).textContent = run.LRT || '—';
-
-        renderRank(run);
-
-        // 原始成绩页面
-        const sourceLink = document.getElementById(
-          'sourceLink'
-        );
-
-        if (run.weblink) {
-          sourceLink.href = run.weblink;
-          sourceLink.style.display = '';
-        }
-
-        // 基础信息
-        renderBasicInfo(
-          game,
-          category,
-          run,
-          playerData
-        );
-
-        // 分类与变量
-        renderVariables(run);
-
-        // 成绩备注
-        if (run.comment) {
-          document.getElementById(
-            'commentSection'
-          ).style.display = '';
-
-          document.getElementById(
-            'commentContent'
-          ).textContent = run.comment;
-        }
-
-        // 视频
-        const videos = Array.isArray(videoData.run?.videoList)
-          ? videoData.run.videoList
-          : [];
-
-        renderVideos(videos);
-      }
-
-
-      // ======================================================
-      // 10. 启动
+      // 13. 启动
       // ======================================================
 
       function boot() {
