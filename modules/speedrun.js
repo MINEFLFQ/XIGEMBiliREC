@@ -199,100 +199,150 @@ function isValidArray(value) {
 // 4. Speedrun.com API 请求
 // ============================================================
 
+
 async function apiGet(endpoint, params = {}) {
-  let lastError = null;
+    let lastError = null;
 
-  // 最多请求两次
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const response = await axios.get(
-        `${API_BASE}${endpoint}`,
-        {
-          params,
+    const requestUrl = `${API_BASE}${endpoint}`;
 
-          timeout: REQUEST_TIMEOUT,
+    // 最多请求两次
+    for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+            console.log(
+                `[Speedrun] API 请求：${requestUrl}`,
+                params
+            );
 
-          headers: {
-            'User-Agent': 'XIGEMBiliREC-Speedrun/1.0',
-            'Accept': 'application/json'
-          }
+            const response = await axios.get(
+                requestUrl,
+                {
+                    params,
+
+                    timeout: REQUEST_TIMEOUT,
+
+                    headers: {
+                        'User-Agent': 'XIGEMBiliREC-Speedrun/1.0',
+                        'Accept': 'application/json'
+                    }
+                }
+            );
+
+            if (
+                !response.data ||
+                !Object.prototype.hasOwnProperty.call(
+                    response.data,
+                    'data'
+                )
+            ) {
+                throw new Error(
+                    `API 返回的数据格式不正确：${requestUrl}`
+                );
+            }
+
+            console.log(
+                `[Speedrun] API 请求成功：${requestUrl}`
+            );
+
+            return response.data;
+
+        } catch (error) {
+            lastError = error;
+
+            const status = error.response?.status;
+            const errorCode = error.code || 'UNKNOWN';
+
+            const responseBody = error.response?.data;
+
+            console.error(
+                `[Speedrun] API 请求失败`,
+                {
+                    url: requestUrl,
+                    params,
+                    attempt: attempt + 1,
+                    status: status || null,
+                    code: errorCode,
+                    message: error.message,
+                    response: responseBody
+                        ? JSON.stringify(responseBody).slice(0, 1000)
+                        : null
+                }
+            );
+
+            const retryable =
+                !status ||
+                status === 429 ||
+                status >= 500;
+
+            if (!retryable || attempt === 1) {
+                break;
+            }
+
+            let retryDelay = 1000;
+
+            const retryAfter = error.response?.headers?.['retry-after'];
+
+            if (retryAfter) {
+                const seconds = Number(retryAfter);
+
+                if (Number.isFinite(seconds) && seconds > 0) {
+                    retryDelay = seconds * 1000;
+                }
+            }
+
+            console.warn(
+                `[Speedrun] ${retryDelay}ms 后重试 API 请求`
+            );
+
+            await sleep(retryDelay);
         }
-      );
-
-      if (
-        !response.data ||
-        !Object.prototype.hasOwnProperty.call(
-          response.data,
-          'data'
-        )
-      ) {
-        throw new Error('Speedrun.com API 返回的数据格式不正确');
-      }
-
-      return response.data;
-
-    } catch (error) {
-      lastError = error;
-
-      const status = error.response?.status;
-
-      const retryable =
-        !status ||
-        status === 429 ||
-        status >= 500;
-
-      if (!retryable || attempt === 1) {
-        break;
-      }
-
-      await sleep(800);
     }
-  }
 
-  const status = lastError?.response?.status;
+    const status = lastError?.response?.status;
 
-  if (status === 429) {
-    throw new Error('Speedrun.com API 请求过于频繁（429）');
-  }
-
-  if (status) {
-    throw new Error(
-      `Speedrun.com API 请求失败（HTTP ${status}）`
+    const finalError = new Error(
+        status
+            ? `Speedrun.com API 请求失败（HTTP ${status}）：${lastError.message}`
+            : `Speedrun.com API 网络请求失败（${lastError?.code || 'UNKNOWN'}）：${lastError?.message || '未知错误'}`
     );
-  }
 
-  throw new Error(
-    lastError?.message || 'Speedrun.com API 网络请求失败'
-  );
+    finalError.status = status || null;
+    finalError.code = lastError?.code || null;
+    finalError.originalError = lastError;
+
+    throw finalError;
 }
 
 // ============================================================
 // 5. 获取 Speedrun.com 用户信息
 // ============================================================
 
+
 async function findUser() {
-  const result = await apiGet('/users', {
-    lookup: SPEEDRUN_USER,
-    max: 20
-  });
-
-  const users = isValidArray(result.data)
-    ? result.data
-    : [];
-
-  const target = SPEEDRUN_USER.toLowerCase();
-
-  const user = users.find(item => {
-    return getDisplayName(item).toLowerCase() === target;
-  });
-
-  if (!user) {
-    throw new Error(
-      `Speedrun.com 找不到用户：${SPEEDRUN_USER}`
+    console.log(
+        `[Speedrun] 正在查询用户：${SPEEDRUN_USER}`
     );
-  }
 
-  return user;
+    const result = await apiGet(
+        `/users/${encodeURIComponent(SPEEDRUN_USER)}`
+    );
+
+    const user = result.data;
+
+    if (
+        !user ||
+        Array.isArray(user) ||
+        !user.id
+    ) {
+        throw new Error(
+            `Speedrun.com 用户查询结果无效：${SPEEDRUN_USER}`
+        );
+    }
+
+    console.log(
+        `[Speedrun] 用户查询成功：${getDisplayName(user)}（${user.id}）`
+    );
+
+    return user;
 }
 
 // ============================================================
@@ -822,14 +872,29 @@ async function getGameRuns(gameConfig, userId) {
     categoryMap.values()
   );
 
+
   // 获取每个分类适用的变量
   const variableResults = await runWithConcurrency(
-    categoryEntries,
-    VARIABLE_CONCURRENCY,
-    async entry => {
-      return getCategoryVariables(entry.category.id);
-    }
+      categoryEntries,
+      VARIABLE_CONCURRENCY,
+      async entry => {
+          try {
+            return await getCategoryVariables(
+                entry.category.id
+            );
+          
+          } catch (error) {
+            console.error(
+              `[Speedrun] 分类变量获取失败：${entry.category.name}（${entry.category.id}）`,
+                error.message
+            );
+
+            // 变量获取失败不影响成绩主体数据
+            return [];
+          }
+      }
   );
+
 
   const categories = [];
 
