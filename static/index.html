@@ -1,0 +1,416 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Yihou · Speedrun</title>
+  <meta
+    name="description"
+    content="Yihou 的速通主页，记录 Hollow Knight 与 Hollow Knight: Silksong 的速通历程，以及新切片组的介绍。"
+  >
+  <meta name="theme-color" content="#e0e5ec">
+
+  <link rel="icon" type="image/png" href="/src/speedrun/logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/speedrun/style.css">
+
+  <!-- 在页面渲染前恢复主题，避免闪烁 -->
+  <script>
+    (function () {
+      try {
+        const theme = localStorage.getItem('xigem-theme');
+
+        document.documentElement.setAttribute(
+          'data-theme',
+          theme === 'dark' ? 'dark' : 'light'
+        );
+      } catch (error) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>
+
+<body class="speedrun-page">
+
+  <!-- ==================== 页眉 ==================== -->
+
+  <header class="site-header speedrun-header">
+    <div class="container">
+
+      <a class="brand" href="/" aria-label="Yihou Speedrun 首页">
+        <img
+          class="brand-logo"
+          src="/src/speedrun/logo.png"
+          alt="Yihou"
+        >
+        <span>Yihou</span>
+      </a>
+
+      <nav aria-label="页面导航">
+        <a href="#about">关于</a>
+        <a href="#games">速通项目</a>
+        <a href="#team">切片组</a>
+      </nav>
+
+      <div class="header-right">
+        <button
+          class="theme-toggle"
+          id="themeToggle"
+          type="button"
+          aria-label="切换主题"
+          aria-pressed="false"
+        >☾</button>
+      </div>
+
+    </div>
+  </header>
+
+
+  <main>
+
+    <!-- ==================== 首屏 ==================== -->
+
+    <section class="sr-hero">
+      <div class="sr-container sr-hero-grid">
+
+        <div class="sr-hero-copy">
+
+          <div class="sr-hero-kicker">
+            <span></span>
+            SPEEDRUNNER · YIHOU
+          </div>
+
+          <h1 class="sr-hero-title">
+            Yihou
+            <span class="accent">Speedrun.</span>
+          </h1>
+
+          <p class="sr-hero-description">
+            专注于《空洞骑士》与《空洞骑士：丝之歌》的速通玩家。
+            在一次次尝试中探索路线、优化操作，并记录每一段值得留下的旅程。
+          </p>
+
+          <div class="sr-hero-actions">
+            <a
+              class="sr-button sr-button-primary"
+              href="https://www.speedrun.com/users/Yihou"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              查看 Speedrun.com
+            </a>
+
+            <a class="sr-button sr-button-secondary" href="#about">
+              了解更多
+            </a>
+          </div>
+
+        </div>
+
+
+        <div class="sr-hero-visual" aria-hidden="true">
+
+          <div class="sr-hero-orbit"></div>
+
+          <div class="sr-hero-logo-wrap">
+            <img
+              class="sr-hero-logo"
+              src="/src/speedrun/logo.png"
+              alt=""
+            >
+          </div>
+
+          <div class="sr-hero-tag tag-top">
+            HOLLOW KNIGHT
+          </div>
+
+          <div class="sr-hero-tag tag-bottom">
+            SILKSONG
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ==================== 关于 Yihou ==================== -->
+
+    <section class="sr-section sr-player-section" id="about">
+      <div class="sr-container">
+
+        <div class="sr-section-heading">
+          <p class="sr-eyebrow">About the runner</p>
+          <h2 class="sr-section-title">关于 Yihou</h2>
+        </div>
+
+        <div class="sr-player-layout">
+
+          <div>
+            <h3 class="sr-player-name">Yihou</h3>
+            <p class="sr-player-handle">Speedrun.com / Yihou</p>
+          </div>
+
+          <div>
+
+            <p class="sr-player-bio">
+              Yihou 是一名专注于《空洞骑士》系列的速通玩家。
+              速通不仅是追求更短的完成时间，也包括对游戏机制、
+              路线规划、操作细节和稳定性的不断理解与改进。
+            </p>
+
+            <p class="sr-player-bio" style="margin-top: 18px;">
+              这里将作为 Yihou 的公开介绍页面，集中展示速通方向、
+              相关记录以及围绕速通内容建立的影像整理工作。
+            </p>
+
+            <div class="sr-player-links">
+              <a
+                class="sr-text-link"
+                href="https://www.speedrun.com/users/Yihou"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Speedrun.com 个人主页 ↗
+              </a>
+            </div>
+
+            <div class="sr-player-notes">
+
+              <div class="sr-player-note">
+                <strong>Hollow Knight</strong>
+                <span>《空洞骑士》速通项目</span>
+              </div>
+
+              <div class="sr-player-note">
+                <strong>Hollow Knight: Silksong</strong>
+                <span>《空洞骑士：丝之歌》速通项目</span>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ==================== 速通项目 ==================== -->
+
+    <section class="sr-section" id="games">
+      <div class="sr-container">
+
+        <div class="sr-section-heading">
+          <p class="sr-eyebrow">Speedrun categories</p>
+          <h2 class="sr-section-title">速通项目</h2>
+          <p class="sr-section-description">
+            目前主页主要围绕以下两个游戏项目展开。
+            点击项目卡片，可以查看对应的速通记录与排行榜。
+          </p>
+        </div>
+
+
+        <div class="sr-game-grid">
+
+          <a
+            class="sr-game-card"
+            href="https://www.speedrun.com/hollowknight"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="sr-game-index">01 / GAME</span>
+
+            <div>
+              <h3 class="sr-game-name">Hollow Knight</h3>
+              <p class="sr-game-subtitle">空洞骑士</p>
+            </div>
+
+            <span class="sr-game-link">
+              查看游戏记录
+            </span>
+          </a>
+
+
+          <a
+            class="sr-game-card"
+            href="https://www.speedrun.com/hks"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="sr-game-index">02 / GAME</span>
+
+            <div>
+              <h3 class="sr-game-name">Hollow Knight: Silksong</h3>
+              <p class="sr-game-subtitle">空洞骑士：丝之歌</p>
+            </div>
+
+            <span class="sr-game-link">
+              查看游戏记录
+            </span>
+          </a>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ==================== 新切片组 ==================== -->
+
+    <section class="sr-section sr-player-section" id="team">
+      <div class="sr-container">
+
+        <div class="sr-section-heading">
+          <p class="sr-eyebrow">Clipping team</p>
+          <h2 class="sr-section-title">新切片组</h2>
+          <p class="sr-section-description">
+            让值得记录的速通过程被整理、保存，也让更多人能够看到。
+          </p>
+        </div>
+
+
+        <div class="sr-team-layout">
+
+          <div class="sr-team-copy">
+
+            <p>
+              新切片组围绕速通内容开展视频整理与切片工作，
+              希望将直播、比赛和重要的速通过程整理成更容易观看、
+              查找与分享的影像内容。
+            </p>
+
+            <p>
+              切片组将以规范化的协作方式开展工作，
+              逐步完善内容整理、素材管理与视频制作流程。
+            </p>
+
+            <div class="sr-team-date">
+              <span>Established</span>
+              <strong>2026.12.03</strong>
+            </div>
+
+          </div>
+
+
+          <div class="sr-team-members">
+
+            <a
+              class="sr-member"
+              href="https://space.bilibili.com/3493076146325826"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="sr-member-avatar">井</span>
+
+              <span class="sr-member-info">
+                <span class="sr-member-name">井宿四</span>
+                <span class="sr-member-role">发起人</span>
+              </span>
+
+              <span class="sr-member-arrow">↗</span>
+            </a>
+
+
+            <a
+              class="sr-member"
+              href="https://space.bilibili.com/279299231"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="sr-member-avatar">负</span>
+
+              <span class="sr-member-info">
+                <span class="sr-member-name">负责人</span>
+                <span class="sr-member-role">切片组负责人</span>
+              </span>
+
+              <span class="sr-member-arrow">↗</span>
+            </a>
+
+
+            <a
+              class="sr-member"
+              href="https://space.bilibili.com/1813853104"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="sr-member-avatar">负</span>
+
+              <span class="sr-member-info">
+                <span class="sr-member-name">负责人</span>
+                <span class="sr-member-role">切片组负责人</span>
+              </span>
+
+              <span class="sr-member-arrow">↗</span>
+            </a>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ==================== 页面结束区域 ==================== -->
+
+    <section class="sr-end">
+      <div class="sr-container">
+
+        <h2 class="sr-end-title">
+          Keep improving. Keep recording.
+        </h2>
+
+        <p class="sr-end-description">
+          每一次尝试，都值得被认真记录。
+        </p>
+
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- ==================== 页脚 ==================== -->
+
+  <footer class="speedrun-footer">
+    <div class="sr-container sr-footer-inner">
+
+      <!-- 低调的切片组入口：不放入主导航 -->
+      <a
+        class="sr-footer-entry"
+        href="/liveclip/"
+        title="进入切片组"
+      >
+        切片组入口
+      </a>
+
+      <span class="sr-footer-brand">
+        Yihou · Speedrun
+      </span>
+
+      <span class="sr-footer-copy">
+        © 2026 Yihou
+      </span>
+
+    </div>
+  </footer>
+
+
+  <script src="/src/speedrun/theme.js"></script>
+
+</body>
+</html>
