@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime configuration
+/config/server.json
+/config/runtime.json
+/config/rooms.json
+/config/speedrun/run.json
+/config/speedrun/runlist.json
+
+# User data
+/user/
+/logs/
+/log/
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+*.pid
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
