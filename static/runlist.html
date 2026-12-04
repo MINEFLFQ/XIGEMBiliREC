@@ -419,6 +419,10 @@
 
       .runlist-record.pb {
         color: var(--color-blurple);
+        opacity: 1;
+      }
+
+      .runlist-record.pb .runlist-record-label {
         opacity: 0.65;
       }
 
@@ -437,6 +441,9 @@
       前世界纪录标识
       ======================================================== */
 
+      /* ========================================================
+       前世界纪录标识
+       ======================================================== */
       .runlist-former-wr {
         position: absolute;
         left: 50%;
@@ -461,6 +468,10 @@
         color: var(--color-mint);
 
         pointer-events: none;
+      }
+
+      [data-theme="dark"] .runlist-former-wr {
+        color: var(--color-champagne);
       }
 
       [data-theme="dark"] .runlist-former-wr {
@@ -1332,7 +1343,9 @@
             <div class="runlist-row">
 
               <div class="runlist-record ${recordType}">
-                ${recordText}
+                <span class="runlist-record-label">
+                  ${recordText}
+                </span>
 
                 ${
                   recordType === "pb" && run.FormerWR === true

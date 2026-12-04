@@ -17,9 +17,6 @@ const CONFIG_DIR = path.join(ROOT, "config", "speedrun");
 
 const CACHE_FILE = path.join(CONFIG_DIR, "runlist.json");
 
-// 切片组成员配置
-const ADMIN_CONFIG_FILE = path.join(ROOT, "config", "admin", "admin.json");
-
 const API_BASE = "https://www.speedrun.com/api/v1";
 
 // Speedrun.com 用户名
@@ -886,13 +883,8 @@ async function getGameRuns(gameConfig, userId) {
     getGameCategories(game.id),
 
     // PB 只用于补充当前个人最佳成绩的排名
-    getPersonalBests(userId, game.id).catch((error) => {
-      console.error(
-        `[Speedrun] ${gameConfig.name}：获取个人最佳排名失败：${error.message}`,
-      );
-
-      return [];
-    }),
+    // 获取失败时中止本次游戏数据获取，避免把 PB 错误标记为 Old
+    getPersonalBests(userId, game.id),
   ]);
 
   console.log(
@@ -991,11 +983,9 @@ async function getGameRuns(gameConfig, userId) {
       try {
         return await getCategoryVariables(entry.category.id);
       } catch (error) {
-        console.error(
-          `[Speedrun] 分类变量获取失败：${entry.category.name}（${entry.category.id}），${error.message}`,
+        throw new Error(
+          `分类变量获取失败：${entry.category.name}（${entry.category.id}），${error.message}`,
         );
-
-        return [];
       }
     },
   );
@@ -1229,24 +1219,14 @@ async function fetchAllRuns() {
           `${game.categories.length} 个分类，${runCount} 条成绩`,
       );
     } catch (error) {
-      console.error(`[Speedrun] ${gameConfig.name} 获取失败：${error.message}`);
+      console.error(
+        `[Speedrun] ${gameConfig.name} 获取失败：${error.message}`,
+      );
 
-      // 一个游戏失败，不影响其他游戏
-      games.push({
-        id: null,
-
-        name: gameConfig.name,
-
-        abbreviation: null,
-
-        weblink: "",
-
-        assets: null,
-
-        categories: [],
-
-        error: error.message,
-      });
+      // 任意一款游戏获取失败，都拒绝生成不完整缓存
+      throw new Error(
+        `${gameConfig.name} 获取失败，本次刷新取消：${error.message}`,
+      );
     }
   }
 
@@ -1264,14 +1244,8 @@ async function fetchAllRuns() {
 
   // 不允许把空成绩结果写入缓存
   if (totalRuns === 0) {
-    const errors = games
-      .filter((game) => game.error)
-      .map((game) => `${game.name}: ${game.error}`);
-
     throw new Error(
-      errors.length > 0
-        ? `没有获取到任何成绩。${errors.join("；")}`
-        : "API 请求成功，但没有获取到任何 Full Game 成绩",
+      "API 请求成功，但没有获取到任何 Full Game 成绩，拒绝更新缓存",
     );
   }
 
@@ -1682,137 +1656,9 @@ function createSpeedrunRouter() {
     sendPage("runvideo.html", res);
   });
 
-  // 关于切片组
+  // 关于
   router.get("/about", (req, res) => {
     sendPage("about.html", res);
-  });
-
-  // ----------------------------------------------------------
-  // 获取切片组成员
-  // GET /api/about/members
-  // ----------------------------------------------------------
-
-  router.get("/api/about/members", (req, res) => {
-    try {
-      // 配置文件不存在时，返回空成员列表
-      if (!fs.existsSync(ADMIN_CONFIG_FILE)) {
-        return res.json({
-          success: true,
-          members: [],
-        });
-      }
-
-      const raw = fs.readFileSync(ADMIN_CONFIG_FILE, "utf8");
-
-      const config = JSON.parse(raw);
-
-      const sourceMembers = Array.isArray(config.members) ? config.members : [];
-
-      // 只公开页面需要的信息
-      const members = sourceMembers
-        .filter((member) => {
-          return (
-            member &&
-            Number.isSafeInteger(Number(member.index)) &&
-            Number(member.index) >= 0 &&
-            typeof member.nickname === "string" &&
-            typeof member.position === "string"
-          );
-        })
-        .map((member) => {
-          let bilibili = "";
-
-          try {
-            const url = new URL(String(member.bilibili || ""));
-
-            if (
-              url.protocol === "https:" &&
-              (url.hostname === "bilibili.com" ||
-                url.hostname.endsWith(".bilibili.com"))
-            ) {
-              bilibili = url.href;
-            }
-          } catch (_) {}
-
-          return {
-            index: Number(member.index),
-
-            nickname: member.nickname,
-
-            position: member.position,
-
-            bilibili,
-          };
-        })
-        .sort((a, b) => a.index - b.index);
-
-      return res.json({
-        success: true,
-        members,
-      });
-    } catch (error) {
-      console.error(`[Speedrun] 成员信息读取失败：${error.message}`);
-
-      return res.status(500).json({
-        success: false,
-        error: "成员信息读取失败",
-      });
-    }
-  });
-
-  // ----------------------------------------------------------
-  // 获取关于页面的成员信息
-  // GET /api/about/members
-  // ----------------------------------------------------------
-
-  router.get("/api/about/members", (req, res) => {
-    const ADMIN_CONFIG_FILE = path.join(ROOT, "config", "admin", "admin.json");
-
-    try {
-      if (!fs.existsSync(ADMIN_CONFIG_FILE)) {
-        return res.json({
-          success: true,
-          members: [],
-        });
-      }
-
-      const content = fs.readFileSync(ADMIN_CONFIG_FILE, "utf8");
-
-      const config = JSON.parse(content);
-
-      const members = Array.isArray(config.members) ? config.members : [];
-
-      const safeMembers = members
-        .filter((member) => {
-          return (
-            member &&
-            Number.isInteger(Number(member.index)) &&
-            Number(member.index) >= 0 &&
-            typeof member.nickname === "string" &&
-            typeof member.position === "string" &&
-            typeof member.bilibili === "string" &&
-            /^https:\/\/(?:www\.)?bilibili\.com\//i.test(member.bilibili)
-          );
-        })
-        .map((member) => ({
-          index: Number(member.index),
-          nickname: member.nickname,
-          position: member.position,
-          bilibili: member.bilibili,
-        }));
-
-      return res.json({
-        success: true,
-        members: safeMembers,
-      });
-    } catch (error) {
-      console.error("[About] 读取成员配置失败：", error.message);
-
-      return res.status(500).json({
-        success: false,
-        error: "读取成员信息失败",
-      });
-    }
   });
 
   // ----------------------------------------------------------
