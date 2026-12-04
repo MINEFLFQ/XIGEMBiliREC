@@ -43,7 +43,10 @@ body {
   box-shadow: var(--shadow-raised);
   color: var(--color-text);
   text-decoration: none;
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
   cursor: pointer;
 }
 
@@ -65,7 +68,7 @@ body {
   height: 38px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #FFFFFF;
+  background: #ffffff;
   color: #292929;
   font-size: 17px;
   font-weight: 900;
@@ -105,28 +108,29 @@ body {
 }
 
 .profile-link-bilibili {
-  background: #FFFFFF;
-  color: #00A1D6;
+  background: #ffffff;
+  color: #00a1d6;
 }
 
 .profile-link-speedrun {
-  background: #FFFFFF;
+  background: #ffffff;
   color: #292929;
 }
 
 .profile-link-more {
-  background: #FFFFFF;
+  background: #ffffff;
   color: var(--color-blurple);
 }
 
 .profile-link-github {
-  background: #FFFFFF;
+  background: #ffffff;
   color: #292929;
 }
 
 /* 第一页：标题与头像同行 */
 .page1-content {
   margin-top: 0;
+  justify-content: flex-start;
 }
 
 .page1-heading-row {
@@ -214,9 +218,11 @@ body {
   height: 42px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #FFFFFF;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .game-rank-links a:hover {
@@ -327,7 +333,9 @@ body {
   }
 
   .page3-actions {
-    margin-top: 6px;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: none;
+    margin-top: auto;
   }
 
   .game-rank-links a {
@@ -392,12 +400,17 @@ body {
 
 /* 卡片上的光晕呼吸 */
 .fixed-card::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: -1px;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, var(--color-blurple), transparent 40%, var(--color-mint));
+  background: linear-gradient(
+    135deg,
+    var(--color-blurple),
+    transparent 40%,
+    var(--color-mint)
+  );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
@@ -412,12 +425,21 @@ body {
 }
 
 [data-theme="dark"] .fixed-card::before {
-  background: linear-gradient(135deg, var(--color-champagne), transparent 40%, var(--color-mint));
+  background: linear-gradient(
+    135deg,
+    var(--color-champagne),
+    transparent 40%,
+    var(--color-mint)
+  );
 }
 
 @keyframes borderPulse {
-  0% { opacity: 0.35; }
-  100% { opacity: 0.75; }
+  0% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0.75;
+  }
 }
 
 /* ---------- 超大号渐变背景文字 ---------- */
@@ -430,28 +452,42 @@ body {
   user-select: none;
   z-index: 1;
 
-  background: linear-gradient(135deg, var(--color-blurple) 0%, var(--color-coral) 60%, var(--color-mint) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--color-blurple) 0%,
+    var(--color-coral) 60%,
+    var(--color-mint) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 
   white-space: nowrap;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
 
   will-change: transform;
   animation: bgFloat 16s ease-in-out infinite alternate;
 }
 
 [data-theme="dark"] .huge-gradient-bg {
-  background: linear-gradient(135deg, var(--color-champagne) 0%, var(--color-moonlight) 60%, var(--color-mint) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--color-champagne) 0%,
+    var(--color-moonlight) 60%,
+    var(--color-mint) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 @keyframes bgFloat {
-  0% { transform: translate(0, 0) rotate(0deg); }
-  100% { transform: translate(-18px, 18px) rotate(-1.5deg); }
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate(-18px, 18px) rotate(-1.5deg);
+  }
 }
 
 /* ---------- 大圆角头像 ---------- */
@@ -464,7 +500,9 @@ body {
   border-radius: 28px;
   overflow: hidden;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
-  transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 400ms ease;
+  transition:
+    transform 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 400ms ease;
 }
 
 .avatar-link:hover {
@@ -578,7 +616,11 @@ body {
 }
 
 [data-theme="dark"] .scroll-thumb {
-  background: linear-gradient(180deg, var(--color-champagne), var(--color-mint));
+  background: linear-gradient(
+    180deg,
+    var(--color-champagne),
+    var(--color-mint)
+  );
   box-shadow: 0 0 12px rgba(228, 184, 99, 0.35);
 }
 
@@ -670,7 +712,10 @@ body {
   border-radius: 50%;
   background: var(--color-blurple);
   text-decoration: none;
-  transition: transform 200ms ease, background 200ms ease, box-shadow 200ms ease;
+  transition:
+    transform 200ms ease,
+    background 200ms ease,
+    box-shadow 200ms ease;
   box-shadow: 0 4px 12px rgba(109, 93, 252, 0.28);
 }
 
@@ -681,7 +726,7 @@ body {
 }
 
 .btn-play::after {
-  content: '';
+  content: "";
   display: block;
   width: 0;
   height: 0;
@@ -773,7 +818,7 @@ body {
 
 .page4-eyebrow::before,
 .page4-eyebrow::after {
-  content: '';
+  content: "";
   width: 22px;
   height: 1px;
   border-radius: 999px;
@@ -868,7 +913,7 @@ body {
   flex-shrink: 0;
 
   border-radius: 50%;
-  background: #FFFFFF;
+  background: #ffffff;
   color: #292929;
 }
 
@@ -912,13 +957,18 @@ body {
 }
 
 .btn-primary::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: -120%;
   width: 60%;
   height: 100%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
   transform: skewX(-20deg);
   transition: left 600ms ease;
   pointer-events: none;
@@ -947,8 +997,12 @@ body {
     top: 20px;
   }
 
-  .avatar-link.top-left { left: 20px; }
-  .avatar-link.top-right { right: 20px; }
+  .avatar-link.top-left {
+    left: 20px;
+  }
+  .avatar-link.top-right {
+    right: 20px;
+  }
 
   .page1-content {
     margin-top: 100px;
@@ -997,7 +1051,7 @@ body {
     font-size: 12px;
   }
 
-    .page4-content {
+  .page4-content {
     gap: 12px;
   }
 
