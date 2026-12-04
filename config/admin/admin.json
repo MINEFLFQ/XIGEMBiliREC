@@ -1,0 +1,29 @@
+
+{
+  "members": [
+    {
+      "index": 0,
+      "nickname": "猴几切片组",
+      "position": "运营账号",
+      "bilibili": "https://space.bilibili.com/5603200"
+    },
+    {
+      "index": 1,
+      "nickname": "井宿四",
+      "position": "组长",
+      "bilibili": "https://space.bilibili.com/3493076146325826"
+    },
+    {
+      "index": 2,
+      "nickname": "示例成员 A",
+      "position": "管理员",
+      "bilibili": "https://space.bilibili.com/279299231"
+    },
+    {
+      "index": 3,
+      "nickname": "uuウサギ",
+      "position": "管理员",
+      "bilibili": "https://space.bilibili.com/1813853104"
+    }
+  ]
+}

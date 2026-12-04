@@ -217,10 +217,11 @@
       display: grid;
       grid-template-columns:
         76px
-        minmax(180px, 1.25fr)
-        minmax(150px, 1fr)
-        minmax(120px, 0.7fr)
-        105px;
+        64px
+        minmax(170px, 1.2fr)
+        minmax(125px, 0.85fr)
+        minmax(130px, 0.85fr)
+        112px;
 
       align-items: center;
       gap: 15px;
@@ -251,6 +252,9 @@
       align-items: center;
       gap: 9px;
 
+      justify-content: flex-start;
+      text-align: left;
+      
       padding: 5px 0;
 
       border: none !important;
@@ -350,10 +354,11 @@
       display: grid;
       grid-template-columns:
         76px
-        minmax(180px, 1.25fr)
-        minmax(150px, 1fr)
-        minmax(120px, 0.7fr)
-        105px;
+        64px
+        minmax(170px, 1.2fr)
+        minmax(125px, 0.85fr)
+        minmax(130px, 0.85fr)
+        112px;
 
       align-items: center;
       gap: 15px;
@@ -465,7 +470,8 @@
     .runlist-category {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
+      text-align: left;
 
       width: fit-content;
       max-width: 100%;
@@ -500,7 +506,8 @@
     .runlist-rank {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
+      text-align: left;
 
       width: fit-content;
       min-width: 74px;
@@ -646,6 +653,90 @@
       font-weight: 500;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+      text-align: left;
+    }
+
+    /* ========================================================
+       播放按钮
+       ======================================================== */
+
+    .runlist-play {
+      position: relative;
+      justify-self: end;
+
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+
+      width: 104px;
+      min-height: 42px;
+      padding: 0 16px !important;
+
+      border-radius: 999px !important;
+      text-decoration: none;
+
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+
+      overflow: hidden;
+      isolation: isolate;
+
+      transition:
+        transform 200ms ease,
+        box-shadow 200ms ease,
+        filter 200ms ease;
+    }
+
+    .runlist-play::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+
+      background: linear-gradient(
+        110deg,
+        transparent 15%,
+        rgba(255, 255, 255, 0.42) 48%,
+        transparent 78%
+      );
+
+      transform: translateX(-130%);
+      transition: transform 650ms ease;
+      pointer-events: none;
+    }
+
+    .runlist-play:hover::before {
+      transform: translateX(130%);
+    }
+
+    .runlist-play:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .runlist-play svg,
+    .runlist-play span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .runlist-play svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .runlist-play-heading {
+      text-align: right;
+    }
+
+    .runlist-play-heading {
+      color: var(--color-text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
     }
 
     /* ========================================================
@@ -808,10 +899,11 @@
       .runlist-row {
         grid-template-columns:
           58px
-          minmax(150px, 1.2fr)
-          minmax(125px, 1fr)
-          90px
-          90px;
+          54px
+          minmax(135px, 1.2fr)
+          minmax(110px, 0.9fr)
+          minmax(110px, 0.9fr)
+          92px;
 
         gap: 10px;
         padding-left: 12px;
@@ -1004,6 +1096,10 @@
             时间
             <span class="sort-arrow">↕</span>
           </button>
+        </div>
+
+        <div class="runlist-play-heading">
+          播放
         </div>
 
       </div>
@@ -1292,14 +1388,15 @@
 
         return `
           <div class="runlist-game">
-
             <img
               class="runlist-game-icon"
               src="${icon}"
               alt=""
+              title="${gameName}"
               onerror="
                 this.outerHTML =
                   '<span class=&quot;runlist-game-icon&quot; ' +
+                  'title=&quot;${gameName}&quot; ' +
                   'style=&quot;display:flex;align-items:center;' +
                   'justify-content:center;font-weight:700;' +
                   'color:var(--color-blurple);&quot;>' +
@@ -1307,11 +1404,6 @@
                   '</span>';
               "
             >
-
-            <span class="runlist-game-name">
-              ${gameName}
-            </span>
-
           </div>
         `;
       }
@@ -1345,6 +1437,8 @@
             ? 'PB'
             : 'Old';
 
+        const runId = encodeURIComponent(run.id || '');
+
         return `
           <div class="runlist-row">
 
@@ -1367,6 +1461,23 @@
             <div class="runlist-date">
               ${escapeHtml(date)}
             </div>
+
+            <a
+              class="runlist-play btn btn-primary"
+              href="/runvideo?id=${runId}"
+              title="播放这条速通记录"
+              aria-label="播放这条速通记录"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M8 5.8c0-.8.9-1.3 1.6-.9l9 5.2a1 1 0 0 1 0 1.8l-9 5.2c-.7.4-1.6-.1-1.6-.9V5.8Z"/>
+              </svg>
+
+              <span>播放</span>
+            </a>
 
           </div>
         `;
