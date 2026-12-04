@@ -400,7 +400,7 @@
         justify-content: center;
 
         min-width: 0;
-        overflow: hidden;
+        overflow: visible;
 
         font-size: 25px;
         font-weight: 900;
@@ -431,6 +431,40 @@
         opacity: 0.48;
         font-size: 20px;
         letter-spacing: -0.04em;
+      }
+
+      /* ========================================================
+      前世界纪录标识
+      ======================================================== */
+
+      .runlist-former-wr {
+        position: absolute;
+        left: 50%;
+        top: calc(100% + 4px);
+        transform: translateX(-50%);
+
+        z-index: 5;
+
+        display: inline-block;
+
+        padding: 1px 5px;
+
+        font-size: 8px;
+        font-weight: 700;
+        font-style: italic;
+        line-height: 1.1;
+        letter-spacing: 0;
+
+        text-transform: none;
+        white-space: nowrap;
+
+        color: var(--color-mint);
+
+        pointer-events: none;
+      }
+
+      [data-theme="dark"] .runlist-former-wr {
+        color: var(--color-champagne);
       }
 
       /* ========================================================
@@ -1295,38 +1329,44 @@
           const runId = encodeURIComponent(run.id || "");
 
           return `
-          <div class="runlist-row">
+            <div class="runlist-row">
 
-            <div class="runlist-record ${recordType}">
-              ${recordText}
+              <div class="runlist-record ${recordType}">
+                ${recordText}
+
+                ${
+                  recordType === "pb" && run.FormerWR === true
+                    ? '<span class="badge runlist-former-wr">Former WR</span>'
+                    : ""
+                }
+              </div>
+
+              <div>
+                ${renderGame(run)}
+              </div>
+
+              <div>
+                ${renderCategory(run)}
+              </div>
+
+              <div>
+                ${renderRank(run)}
+              </div>
+
+              <div class="runlist-date">
+                ${escapeHtml(date)}
+              </div>
+
+              <a
+                class="runlist-play"
+                href="/runvideo?id=${runId}"
+                title="播放这条速通记录"
+                aria-label="播放这条速通记录"
+              >
+              </a>
+
             </div>
-
-            <div>
-              ${renderGame(run)}
-            </div>
-
-            <div>
-              ${renderCategory(run)}
-            </div>
-
-            <div>
-              ${renderRank(run)}
-            </div>
-
-            <div class="runlist-date">
-              ${escapeHtml(date)}
-            </div>
-
-            <a
-              class="runlist-play"
-              href="/runvideo?id=${runId}"
-              title="播放这条速通记录"
-              aria-label="播放这条速通记录"
-            >
-            </a>
-
-          </div>
-        `;
+          `;
         }
 
         // ======================================================

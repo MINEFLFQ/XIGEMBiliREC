@@ -831,6 +831,8 @@ function normalizeRun(item, category, variables) {
 
     place: item.place ?? null,
 
+    FormerWR: item.formerWR === true,
+
     // ========================================================
     // 展示字段
     // ========================================================
@@ -998,6 +1000,115 @@ async function getGameRuns(gameConfig, userId) {
     },
   );
 
+    // ========================================================
+  // 回溯当前 PB 是否曾经是世界纪录
+  // ========================================================
+
+  const historicalWRGroups = new Map();
+
+  for (let index = 0; index < categoryEntries.length; index++) {
+    const entry = categoryEntries[index];
+
+    const variables = variableResults[index] || [];
+
+    for (const run of entry.items) {
+      const currentRank = personalBestRankMap.get(run.id);
+
+      // 只检查当前仍然是 PB、但已经不是 WR 的成绩
+      if (
+        !run.id ||
+        currentRank === undefined ||
+        currentRank === null ||
+        Number(currentRank) <= 1
+      ) {
+        continue;
+      }
+
+      // Speedrun.com 的 date 参数使用 ISO 日期
+      const runDate = String(
+        run.date || run["date-time"] || "",
+      ).slice(0, 10);
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(runDate)) {
+        continue;
+      }
+
+      const params = {
+        top: 1,
+        date: runDate,
+      };
+
+      // 保留原成绩的分类变量，避免跨子分类误判
+      for (const variable of variables) {
+        const rawValue = run.values?.[variable.id];
+
+        const value =
+          rawValue && typeof rawValue === "object"
+            ? rawValue.value
+            : rawValue;
+
+        if (
+          value !== undefined &&
+          value !== null &&
+          value !== ""
+        ) {
+          params[`var-${variable.id}`] = String(value);
+        }
+      }
+
+      const key =
+        `${entry.category.id}:${JSON.stringify(params)}`;
+
+      if (!historicalWRGroups.has(key)) {
+        historicalWRGroups.set(key, {
+          categoryId: entry.category.id,
+          params,
+        });
+      }
+    }
+  }
+
+  const historicalWRGroupList = [
+    ...historicalWRGroups.values(),
+  ];
+
+  // 每组只查询一次，限制并发，避免大量 API 请求同时发出
+  const historicalWRResults = await runWithConcurrency(
+    historicalWRGroupList,
+    VARIABLE_CONCURRENCY,
+    async (group) => {
+      try {
+        const result = await apiGet(
+          `/leaderboards/${encodeURIComponent(game.id)}/category/${encodeURIComponent(group.categoryId)}`,
+          group.params,
+        );
+
+        const leaderboard = result.data;
+
+        if (!Array.isArray(leaderboard?.runs)) {
+          return [];
+        }
+
+        // 取历史排行榜第一名，兼容并列第一
+        return leaderboard.runs
+          .filter((item) => Number(item.place) === 1)
+          .map((item) => item.run?.id)
+          .filter(Boolean);
+      } catch (error) {
+        console.warn(
+          `[Speedrun] 历史 WR 查询失败：${group.categoryId}，${error.message}`,
+        );
+
+        // 无法确认时不标记，避免误报
+        return [];
+      }
+    },
+  );
+
+  const historicalWRRunIds = new Set(
+    historicalWRResults.flat(),
+  );
+
   // ========================================================
   // 整理最终成绩
   // ========================================================
@@ -1016,9 +1127,11 @@ async function getGameRuns(gameConfig, userId) {
         {
           run,
 
-          // 历史成绩本身没有排行榜名次
-          // 只有当前 PB 才能从 PB 接口获得排名
+          // 当前个人最佳排名
           place: personalBestRankMap.get(run.id) ?? null,
+
+          // 是否曾经取得过世界纪录
+          formerWR: historicalWRRunIds.has(run.id),
         },
         category,
         variables,
@@ -1286,8 +1399,22 @@ function scheduleDailyRefresh() {
   }
 }
 
-// 模块加载后安排下一次刷新
+// 模块加载后安排下一次每日刷新
 scheduleDailyRefresh();
+
+// ============================================================
+// 每次启动时立即强制刷新 Speedrun.com 数据
+// ============================================================
+
+getSpeedrunData(true)
+  .then(() => {
+    console.log("[Speedrun] 启动时 API 数据刷新完成");
+  })
+  .catch((error) => {
+    console.error(
+      `[Speedrun] 启动时 API 数据刷新失败：${error.message}`,
+    );
+  });
 
 // ============================================================
 // 16. 查找缓存中的成绩
