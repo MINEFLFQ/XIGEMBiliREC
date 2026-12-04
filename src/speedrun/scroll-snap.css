@@ -18,14 +18,14 @@ body {
    个人速通主页改版
    ============================================================ */
 
-/* 统一入口卡片 */
+/* 统一入口卡片：双列排列，固定在内容底部 */
 .profile-link-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   width: 100%;
-  max-width: 440px;
-  margin: 16px auto 0;
+  max-width: none;
+  margin: auto 0 0;
 }
 
 .profile-link-card {
@@ -159,7 +159,7 @@ body {
 }
 
 .page1-content .profile-link-list {
-  margin-top: 14px;
+  margin-top: auto;
 }
 
 .page1-actions {
@@ -172,9 +172,7 @@ body {
 }
 
 .page2-actions {
-  flex-direction: row;
-  max-width: none;
-  margin-top: 12px;
+  margin-top: auto;
 }
 
 .page2-actions .profile-link-card {
@@ -193,8 +191,8 @@ body {
 }
 
 .page3-actions {
-  max-width: 480px;
-  margin-top: 12px;
+  max-width: none;
+  margin-top: auto;
 }
 
 .game-rank-card {
@@ -255,7 +253,7 @@ body {
 }
 
 .page4-content .profile-link-list {
-  margin-top: 12px;
+  margin-top: auto;
 }
 
 /* 移动端 */
