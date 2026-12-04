@@ -1,46 +1,40 @@
+"use strict";
 
-'use strict';
-
-const express = require('express');
-const axios = require('axios');
-const fs = require('fs');
-const path = require('path');
+const express = require("express");
+const axios = require("axios");
+const fs = require("fs");
+const path = require("path");
 
 // ============================================================
 // 1. 基础配置
 // ============================================================
 
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(__dirname, "..");
 
-const STATIC_DIR = path.join(ROOT, 'static');
+const STATIC_DIR = path.join(ROOT, "static");
 
-const CONFIG_DIR = path.join(ROOT, 'config', 'speedrun');
+const CONFIG_DIR = path.join(ROOT, "config", "speedrun");
 
-const CACHE_FILE = path.join(CONFIG_DIR, 'runlist.json');
+const CACHE_FILE = path.join(CONFIG_DIR, "runlist.json");
 
 // 切片组成员配置
-const ADMIN_CONFIG_FILE = path.join(
-  ROOT,
-  'config',
-  'admin',
-  'admin.json'
-);
+const ADMIN_CONFIG_FILE = path.join(ROOT, "config", "admin", "admin.json");
 
-const API_BASE = 'https://www.speedrun.com/api/v1';
+const API_BASE = "https://www.speedrun.com/api/v1";
 
 // Speedrun.com 用户名
-const SPEEDRUN_USER = process.env.SPEEDRUN_USER || 'Yihou';
+const SPEEDRUN_USER = process.env.SPEEDRUN_USER || "Yihou";
 
 // 需要展示的游戏
 const SPEEDRUN_GAMES = [
   {
-    name: 'Hollow Knight',
-    searchName: 'Hollow Knight'
+    name: "Hollow Knight",
+    searchName: "Hollow Knight",
   },
   {
-    name: 'Hollow Knight: Silksong',
-    searchName: 'Hollow Knight: Silksong'
-  }
+    name: "Hollow Knight: Silksong",
+    searchName: "Hollow Knight: Silksong",
+  },
 ];
 
 // 缓存有效期：30 分钟
@@ -62,7 +56,7 @@ const VARIABLE_CONCURRENCY = 5;
 const MANUAL_REFRESH_INTERVAL = 60 * 1000;
 
 // 网络繁忙时的提示
-const STALE_MESSAGE = '网络繁忙，以下的记录可能并非最新记录';
+const STALE_MESSAGE = "网络繁忙，以下的记录可能并非最新记录";
 
 // ============================================================
 // 2. 缓存初始化
@@ -83,14 +77,14 @@ function createEmptyCache() {
 
     player: {
       name: SPEEDRUN_USER,
-      weblink: `https://www.speedrun.com/user/${encodeURIComponent(SPEEDRUN_USER)}`
+      weblink: `https://www.speedrun.com/user/${encodeURIComponent(SPEEDRUN_USER)}`,
     },
 
     games: [],
 
     updatedAt: null,
 
-    cacheUpdatedAt: null
+    cacheUpdatedAt: null,
   };
 }
 
@@ -100,39 +94,36 @@ function hasAnyRuns(data) {
     return false;
   }
 
-  return data.games.some(game => {
-    return Array.isArray(game.categories) &&
-      game.categories.some(category => {
-        return Array.isArray(category.runs) &&
-          category.runs.length > 0;
-      });
+  return data.games.some((game) => {
+    return (
+      Array.isArray(game.categories) &&
+      game.categories.some((category) => {
+        return Array.isArray(category.runs) && category.runs.length > 0;
+      })
+    );
   });
 }
 
 // 确保缓存目录和文件存在
 function initCache() {
   fs.mkdirSync(CONFIG_DIR, {
-    recursive: true
+    recursive: true,
   });
 
   if (!fs.existsSync(CACHE_FILE)) {
     fs.writeFileSync(
       CACHE_FILE,
       JSON.stringify(createEmptyCache(), null, 2),
-      'utf8'
+      "utf8",
     );
   }
 
   try {
-    const content = fs.readFileSync(CACHE_FILE, 'utf8');
+    const content = fs.readFileSync(CACHE_FILE, "utf8");
 
     const parsed = JSON.parse(content);
 
-    if (
-      parsed &&
-      parsed.schemaVersion === 1 &&
-      Array.isArray(parsed.games)
-    ) {
+    if (parsed && parsed.schemaVersion === 1 && Array.isArray(parsed.games)) {
       cacheData = parsed;
 
       cacheTime = parsed.cacheUpdatedAt
@@ -146,12 +137,9 @@ function initCache() {
       return;
     }
 
-    console.error('[Speedrun] 缓存文件结构不正确，重新初始化');
-
+    console.error("[Speedrun] 缓存文件结构不正确，重新初始化");
   } catch (error) {
-    console.error(
-      `[Speedrun] 读取缓存失败：${error.message}`
-    );
+    console.error(`[Speedrun] 读取缓存失败：${error.message}`);
   }
 
   cacheData = createEmptyCache();
@@ -167,21 +155,14 @@ function saveCacheToDisk(data) {
 
   try {
     fs.mkdirSync(CONFIG_DIR, {
-      recursive: true
+      recursive: true,
     });
 
-    fs.writeFileSync(
-      tempFile,
-      JSON.stringify(data, null, 2),
-      'utf8'
-    );
+    fs.writeFileSync(tempFile, JSON.stringify(data, null, 2), "utf8");
 
     fs.renameSync(tempFile, CACHE_FILE);
-
   } catch (error) {
-    console.error(
-      `[Speedrun] 保存缓存失败：${error.message}`
-    );
+    console.error(`[Speedrun] 保存缓存失败：${error.message}`);
 
     try {
       if (fs.existsSync(tempFile)) {
@@ -203,15 +184,11 @@ initCache();
 // ============================================================
 
 function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function getDisplayName(item) {
-  return (
-    item?.names?.international ||
-    item?.name ||
-    ''
-  );
+  return item?.names?.international || item?.name || "";
 }
 
 function isValidArray(value) {
@@ -222,150 +199,114 @@ function isValidArray(value) {
 // 4. Speedrun.com API 请求
 // ============================================================
 
-
 async function apiGet(endpoint, params = {}) {
-    let lastError = null;
+  let lastError = null;
 
-    const requestUrl = `${API_BASE}${endpoint}`;
+  const requestUrl = `${API_BASE}${endpoint}`;
 
-    // 最多请求两次
-    for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-            console.log(
-                `[Speedrun] API 请求：${requestUrl}`,
-                params
-            );
+  // 最多请求两次
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      console.log(`[Speedrun] API 请求：${requestUrl}`, params);
 
-            const response = await axios.get(
-                requestUrl,
-                {
-                    params,
+      const response = await axios.get(requestUrl, {
+        params,
 
-                    timeout: REQUEST_TIMEOUT,
+        timeout: REQUEST_TIMEOUT,
 
-                    headers: {
-                        'User-Agent': 'XIGEMBiliREC-Speedrun/1.0',
-                        'Accept': 'application/json'
-                    }
-                }
-            );
+        headers: {
+          "User-Agent": "XIGEMBiliREC-Speedrun/1.0",
+          Accept: "application/json",
+        },
+      });
 
-            if (
-                !response.data ||
-                !Object.prototype.hasOwnProperty.call(
-                    response.data,
-                    'data'
-                )
-            ) {
-                throw new Error(
-                    `API 返回的数据格式不正确：${requestUrl}`
-                );
-            }
+      if (
+        !response.data ||
+        !Object.prototype.hasOwnProperty.call(response.data, "data")
+      ) {
+        throw new Error(`API 返回的数据格式不正确：${requestUrl}`);
+      }
 
-            console.log(
-                `[Speedrun] API 请求成功：${requestUrl}`
-            );
+      console.log(`[Speedrun] API 请求成功：${requestUrl}`);
 
-            return response.data;
+      return response.data;
+    } catch (error) {
+      lastError = error;
 
-        } catch (error) {
-            lastError = error;
+      const status = error.response?.status;
+      const errorCode = error.code || "UNKNOWN";
 
-            const status = error.response?.status;
-            const errorCode = error.code || 'UNKNOWN';
+      const responseBody = error.response?.data;
 
-            const responseBody = error.response?.data;
+      console.error(`[Speedrun] API 请求失败`, {
+        url: requestUrl,
+        params,
+        attempt: attempt + 1,
+        status: status || null,
+        code: errorCode,
+        message: error.message,
+        response: responseBody
+          ? JSON.stringify(responseBody).slice(0, 1000)
+          : null,
+      });
 
-            console.error(
-                `[Speedrun] API 请求失败`,
-                {
-                    url: requestUrl,
-                    params,
-                    attempt: attempt + 1,
-                    status: status || null,
-                    code: errorCode,
-                    message: error.message,
-                    response: responseBody
-                        ? JSON.stringify(responseBody).slice(0, 1000)
-                        : null
-                }
-            );
+      const retryable = !status || status === 429 || status >= 500;
 
-            const retryable =
-                !status ||
-                status === 429 ||
-                status >= 500;
+      if (!retryable || attempt === 1) {
+        break;
+      }
 
-            if (!retryable || attempt === 1) {
-                break;
-            }
+      let retryDelay = 1000;
 
-            let retryDelay = 1000;
+      const retryAfter = error.response?.headers?.["retry-after"];
 
-            const retryAfter = error.response?.headers?.['retry-after'];
+      if (retryAfter) {
+        const seconds = Number(retryAfter);
 
-            if (retryAfter) {
-                const seconds = Number(retryAfter);
-
-                if (Number.isFinite(seconds) && seconds > 0) {
-                    retryDelay = seconds * 1000;
-                }
-            }
-
-            console.warn(
-                `[Speedrun] ${retryDelay}ms 后重试 API 请求`
-            );
-
-            await sleep(retryDelay);
+        if (Number.isFinite(seconds) && seconds > 0) {
+          retryDelay = seconds * 1000;
         }
+      }
+
+      console.warn(`[Speedrun] ${retryDelay}ms 后重试 API 请求`);
+
+      await sleep(retryDelay);
     }
+  }
 
-    const status = lastError?.response?.status;
+  const status = lastError?.response?.status;
 
-    const finalError = new Error(
-        status
-            ? `Speedrun.com API 请求失败（HTTP ${status}）：${lastError.message}`
-            : `Speedrun.com API 网络请求失败（${lastError?.code || 'UNKNOWN'}）：${lastError?.message || '未知错误'}`
-    );
+  const finalError = new Error(
+    status
+      ? `Speedrun.com API 请求失败（HTTP ${status}）：${lastError.message}`
+      : `Speedrun.com API 网络请求失败（${lastError?.code || "UNKNOWN"}）：${lastError?.message || "未知错误"}`,
+  );
 
-    finalError.status = status || null;
-    finalError.code = lastError?.code || null;
-    finalError.originalError = lastError;
+  finalError.status = status || null;
+  finalError.code = lastError?.code || null;
+  finalError.originalError = lastError;
 
-    throw finalError;
+  throw finalError;
 }
 
 // ============================================================
 // 5. 获取 Speedrun.com 用户信息
 // ============================================================
 
-
 async function findUser() {
-    console.log(
-        `[Speedrun] 正在查询用户：${SPEEDRUN_USER}`
-    );
+  console.log(`[Speedrun] 正在查询用户：${SPEEDRUN_USER}`);
 
-    const result = await apiGet(
-        `/users/${encodeURIComponent(SPEEDRUN_USER)}`
-    );
+  const result = await apiGet(`/users/${encodeURIComponent(SPEEDRUN_USER)}`);
 
-    const user = result.data;
+  const user = result.data;
 
-    if (
-        !user ||
-        Array.isArray(user) ||
-        !user.id
-    ) {
-        throw new Error(
-            `Speedrun.com 用户查询结果无效：${SPEEDRUN_USER}`
-        );
-    }
+  if (!user || Array.isArray(user) || !user.id) {
+    throw new Error(`Speedrun.com 用户查询结果无效：${SPEEDRUN_USER}`);
+  }
 
-    console.log(
-        `[Speedrun] 用户查询成功：${getDisplayName(user)}（${user.id}）`
-    );
+  console.log(`[Speedrun] 用户查询成功：${getDisplayName(user)}（${user.id}）`);
 
-    return user;
+  return user;
 }
 
 // ============================================================
@@ -373,25 +314,21 @@ async function findUser() {
 // ============================================================
 
 async function findGame(gameName) {
-  const result = await apiGet('/games', {
+  const result = await apiGet("/games", {
     name: gameName,
-    max: 20
+    max: 20,
   });
 
-  const games = isValidArray(result.data)
-    ? result.data
-    : [];
+  const games = isValidArray(result.data) ? result.data : [];
 
   const target = gameName.toLowerCase();
 
-  const game = games.find(item => {
+  const game = games.find((item) => {
     return getDisplayName(item).toLowerCase() === target;
   });
 
   if (!game) {
-    throw new Error(
-      `Speedrun.com 找不到游戏：${gameName}`
-    );
+    throw new Error(`Speedrun.com 找不到游戏：${gameName}`);
   }
 
   return game;
@@ -401,12 +338,9 @@ async function findGame(gameName) {
 // 7. 获取个人最佳成绩
 // ============================================================
 
-
 async function getPersonalBests(userId, gameId) {
   if (!userId || !gameId) {
-    throw new Error(
-      '获取个人最佳成绩失败：userId 或 gameId 为空'
-    );
+    throw new Error("获取个人最佳成绩失败：userId 或 gameId 为空");
   }
 
   const allRuns = [];
@@ -415,23 +349,21 @@ async function getPersonalBests(userId, gameId) {
 
   while (true) {
     console.log(
-      `[Speedrun] 正在获取个人最佳成绩：game=${gameId}，offset=${offset}`
+      `[Speedrun] 正在获取个人最佳成绩：game=${gameId}，offset=${offset}`,
     );
 
     const result = await apiGet(
       `/users/${encodeURIComponent(userId)}/personal-bests`,
       {
         game: gameId,
-        embed: 'game,category',
+        embed: "game,category",
         max: API_PAGE_SIZE,
-        offset
-      }
+        offset,
+      },
     );
 
     if (!Array.isArray(result.data)) {
-      throw new Error(
-        `个人最佳成绩接口返回格式错误：game=${gameId}`
-      );
+      throw new Error(`个人最佳成绩接口返回格式错误：game=${gameId}`);
     }
 
     const runs = result.data;
@@ -439,7 +371,7 @@ async function getPersonalBests(userId, gameId) {
     allRuns.push(...runs);
 
     console.log(
-      `[Speedrun] 本页获取 ${runs.length} 条，累计 ${allRuns.length} 条`
+      `[Speedrun] 本页获取 ${runs.length} 条，累计 ${allRuns.length} 条`,
     );
 
     if (runs.length < API_PAGE_SIZE) {
@@ -449,21 +381,18 @@ async function getPersonalBests(userId, gameId) {
     offset += API_PAGE_SIZE;
 
     if (offset >= MAX_RUNS) {
-      console.warn(
-        `[Speedrun] ${gameId} 成绩达到最大分页限制 ${MAX_RUNS}`
-      );
+      console.warn(`[Speedrun] ${gameId} 成绩达到最大分页限制 ${MAX_RUNS}`);
 
       break;
     }
   }
 
   console.log(
-    `[Speedrun] 个人最佳成绩获取完成：game=${gameId}，总计 ${allRuns.length} 条`
+    `[Speedrun] 个人最佳成绩获取完成：game=${gameId}，总计 ${allRuns.length} 条`,
   );
 
   return allRuns;
 }
-
 
 // ============================================================
 // 7.1 获取用户的全部历史成绩
@@ -471,9 +400,7 @@ async function getPersonalBests(userId, gameId) {
 
 async function getUserRuns(userId, gameId) {
   if (!userId || !gameId) {
-    throw new Error(
-      '获取历史成绩失败：userId 或 gameId 为空'
-    );
+    throw new Error("获取历史成绩失败：userId 或 gameId 为空");
   }
 
   const allRuns = [];
@@ -482,23 +409,18 @@ async function getUserRuns(userId, gameId) {
 
   while (offset < MAX_RUNS) {
     console.log(
-      `[Speedrun] 正在获取历史成绩：game=${gameId}，offset=${offset}`
+      `[Speedrun] 正在获取历史成绩：game=${gameId}，offset=${offset}`,
     );
 
-    const result = await apiGet(
-      '/runs',
-      {
-        user: userId,
-        game: gameId,
-        max: API_PAGE_SIZE,
-        offset
-      }
-    );
+    const result = await apiGet("/runs", {
+      user: userId,
+      game: gameId,
+      max: API_PAGE_SIZE,
+      offset,
+    });
 
     if (!Array.isArray(result.data)) {
-      throw new Error(
-        `历史成绩接口返回格式错误：game=${gameId}`
-      );
+      throw new Error(`历史成绩接口返回格式错误：game=${gameId}`);
     }
 
     const runs = result.data;
@@ -506,7 +428,7 @@ async function getUserRuns(userId, gameId) {
     allRuns.push(...runs);
 
     console.log(
-      `[Speedrun] 历史成绩本页获取 ${runs.length} 条，累计 ${allRuns.length} 条`
+      `[Speedrun] 历史成绩本页获取 ${runs.length} 条，累计 ${allRuns.length} 条`,
     );
 
     if (runs.length < API_PAGE_SIZE) {
@@ -517,7 +439,7 @@ async function getUserRuns(userId, gameId) {
 
     if (offset >= MAX_RUNS) {
       console.warn(
-        `[Speedrun] ${gameId} 历史成绩达到最大分页限制 ${MAX_RUNS}，可能存在未获取的记录`
+        `[Speedrun] ${gameId} 历史成绩达到最大分页限制 ${MAX_RUNS}，可能存在未获取的记录`,
       );
 
       break;
@@ -525,7 +447,7 @@ async function getUserRuns(userId, gameId) {
   }
 
   console.log(
-    `[Speedrun] 历史成绩获取完成：game=${gameId}，总计 ${allRuns.length} 条`
+    `[Speedrun] 历史成绩获取完成：game=${gameId}，总计 ${allRuns.length} 条`,
   );
 
   return allRuns;
@@ -537,7 +459,7 @@ async function getUserRuns(userId, gameId) {
 
 async function getGameCategories(gameId) {
   if (!gameId) {
-    throw new Error('获取游戏分类失败：gameId 为空');
+    throw new Error("获取游戏分类失败：gameId 为空");
   }
 
   const allCategories = [];
@@ -546,21 +468,19 @@ async function getGameCategories(gameId) {
 
   while (offset < MAX_RUNS) {
     console.log(
-      `[Speedrun] 正在获取游戏分类：game=${gameId}，offset=${offset}`
+      `[Speedrun] 正在获取游戏分类：game=${gameId}，offset=${offset}`,
     );
 
     const result = await apiGet(
       `/games/${encodeURIComponent(gameId)}/categories`,
       {
         max: API_PAGE_SIZE,
-        offset
-      }
+        offset,
+      },
     );
 
     if (!Array.isArray(result.data)) {
-      throw new Error(
-        `游戏分类接口返回格式错误：game=${gameId}`
-      );
+      throw new Error(`游戏分类接口返回格式错误：game=${gameId}`);
     }
 
     const categories = result.data;
@@ -568,7 +488,7 @@ async function getGameCategories(gameId) {
     allCategories.push(...categories);
 
     console.log(
-      `[Speedrun] 分类本页获取 ${categories.length} 个，累计 ${allCategories.length} 个`
+      `[Speedrun] 分类本页获取 ${categories.length} 个，累计 ${allCategories.length} 个`,
     );
 
     if (categories.length < API_PAGE_SIZE) {
@@ -578,9 +498,7 @@ async function getGameCategories(gameId) {
     offset += categories.length;
 
     if (offset >= MAX_RUNS) {
-      console.warn(
-        `[Speedrun] ${gameId} 分类达到最大分页限制 ${MAX_RUNS}`
-      );
+      console.warn(`[Speedrun] ${gameId} 分类达到最大分页限制 ${MAX_RUNS}`);
 
       break;
     }
@@ -597,13 +515,11 @@ async function getCategoryVariables(categoryId) {
   const result = await apiGet(
     `/categories/${encodeURIComponent(categoryId)}/variables`,
     {
-      max: 200
-    }
+      max: 200,
+    },
   );
 
-  return isValidArray(result.data)
-    ? result.data
-    : [];
+  return isValidArray(result.data) ? result.data : [];
 }
 
 // 并发任务控制
@@ -620,24 +536,13 @@ async function runWithConcurrency(items, concurrency, worker) {
         return;
       }
 
-      results[index] = await worker(
-        items[index],
-        index
-      );
+      results[index] = await worker(items[index], index);
     }
   }
 
-  const workerCount = Math.min(
-    concurrency,
-    items.length
-  );
+  const workerCount = Math.min(concurrency, items.length);
 
-  await Promise.all(
-    Array.from(
-      { length: workerCount },
-      () => runWorker()
-    )
-  );
+  await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
 
   return results;
 }
@@ -652,7 +557,7 @@ function parseDuration(value) {
     return null;
   }
 
-  if (typeof value === 'number') {
+  if (typeof value === "number") {
     return Number.isFinite(value) ? value : null;
   }
 
@@ -660,7 +565,7 @@ function parseDuration(value) {
 
   // 处理 PT1H2M3.5S 格式
   const match = text.match(
-    /^PT(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?$/i
+    /^PT(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?$/i,
   );
 
   if (!match) {
@@ -702,7 +607,7 @@ function formatTime(seconds) {
     seconds === undefined ||
     !Number.isFinite(Number(seconds))
   ) {
-    return '—';
+    return "—";
   }
 
   let remaining = Number(seconds);
@@ -720,16 +625,13 @@ function formatTime(seconds) {
   if (hours > 0) {
     return (
       `${hours}h ` +
-      `${String(minutes).padStart(2, '0')}m ` +
-      `${String(secs).padStart(5, '0')}s`
+      `${String(minutes).padStart(2, "0")}m ` +
+      `${String(secs).padStart(5, "0")}s`
     );
   }
 
   if (minutes > 0) {
-    return (
-      `${minutes}m ` +
-      `${String(secs).padStart(5, '0')}s`
-    );
+    return `${minutes}m ` + `${String(secs).padStart(5, "0")}s`;
   }
 
   return `${secs}s`;
@@ -744,44 +646,30 @@ function getVariableValue(run, variable) {
 
   const rawValue = values[variable.id];
 
-  if (
-    rawValue === null ||
-    rawValue === undefined
-  ) {
+  if (rawValue === null || rawValue === undefined) {
     return null;
   }
 
   // 兼容字符串和对象形式
-  const valueId =
-    typeof rawValue === 'object'
-      ? rawValue.value
-      : rawValue;
+  const valueId = typeof rawValue === "object" ? rawValue.value : rawValue;
 
-  if (
-    valueId === null ||
-    valueId === undefined
-  ) {
+  if (valueId === null || valueId === undefined) {
     return null;
   }
 
   const valueText = String(valueId);
 
   // 预定义变量
-  const predefinedValues =
-    variable.values?.values || {};
+  const predefinedValues = variable.values?.values || {};
 
   const predefined = predefinedValues[valueText];
 
   if (predefined !== undefined) {
-    if (typeof predefined === 'string') {
+    if (typeof predefined === "string") {
       return predefined;
     }
 
-    return (
-      predefined.label ||
-      predefined.name ||
-      valueText
-    );
+    return predefined.label || predefined.name || valueText;
   }
 
   // 用户自定义变量
@@ -790,13 +678,13 @@ function getVariableValue(run, variable) {
 
 // 获取 Patch
 function getPatch(run, variables) {
-  const patchVariable = variables.find(variable => {
-    const name = String(variable.name || '').trim().toLowerCase();
+  const patchVariable = variables.find((variable) => {
+    const name = String(variable.name || "")
+      .trim()
+      .toLowerCase();
 
     return (
-      name === 'patch' ||
-      name === 'version' ||
-      name.includes('game version')
+      name === "patch" || name === "version" || name.includes("game version")
     );
   });
 
@@ -812,7 +700,7 @@ function getSubcategory(run, variables) {
   const result = [];
 
   for (const variable of variables) {
-    if (variable['is-subcategory'] !== true) {
+    if (variable["is-subcategory"] !== true) {
       continue;
     }
 
@@ -827,7 +715,7 @@ function getSubcategory(run, variables) {
 
       name: variable.name,
 
-      value
+      value,
     });
   }
 
@@ -848,7 +736,7 @@ function getAllVariableValues(run, variables) {
     result[variable.id] = {
       name: variable.name,
 
-      value
+      value,
     };
   }
 
@@ -864,23 +752,18 @@ function getVideoLinks(videos) {
     return [];
   }
 
-  const links = isValidArray(videos.links)
-    ? videos.links
-    : [];
+  const links = isValidArray(videos.links) ? videos.links : [];
 
   return links
-    .map(item => {
+    .map((item) => {
       const uri = item?.uri;
 
-      if (
-        typeof uri !== 'string' ||
-        !/^https?:\/\//i.test(uri)
-      ) {
+      if (typeof uri !== "string" || !/^https?:\/\//i.test(uri)) {
         return null;
       }
 
       return {
-        uri
+        uri,
       };
     })
     .filter(Boolean);
@@ -895,27 +778,15 @@ function normalizeRun(item, category, variables) {
 
   const times = run.times || {};
 
-  const lrtSeconds = getTimeSeconds(
-    times,
-    'realtime_noloads'
-  );
+  const lrtSeconds = getTimeSeconds(times, "realtime_noloads");
 
-  const rtaSeconds = getTimeSeconds(
-    times,
-    'realtime'
-  );
+  const rtaSeconds = getTimeSeconds(times, "realtime");
 
   const videos = getVideoLinks(run.videos);
 
-  const subcategory = getSubcategory(
-    run,
-    variables
-  );
+  const subcategory = getSubcategory(run, variables);
 
-  const patch = getPatch(
-    run,
-    variables
-  );
+  const patch = getPatch(run, variables);
 
   return {
     // ========================================================
@@ -924,7 +795,7 @@ function normalizeRun(item, category, variables) {
 
     id: run.id || null,
 
-    weblink: run.weblink || '',
+    weblink: run.weblink || "",
 
     game: run.game || null,
 
@@ -942,7 +813,7 @@ function normalizeRun(item, category, variables) {
 
     date: run.date || null,
 
-    'date-time': run['date-time'] || null,
+    "date-time": run["date-time"] || null,
 
     submitted: run.submitted || null,
 
@@ -964,13 +835,13 @@ function normalizeRun(item, category, variables) {
     // 展示字段
     // ========================================================
 
-    Category: category.name || 'Unknown',
+    Category: category.name || "Unknown",
 
     CategoryID: category.id,
 
     CategoryType: category.type || null,
 
-    CategoryWeblink: category.weblink || '',
+    CategoryWeblink: category.weblink || "",
 
     LRT: formatTime(lrtSeconds),
 
@@ -988,22 +859,17 @@ function normalizeRun(item, category, variables) {
 
     Subcategory: subcategory,
 
-    VariableValues: getAllVariableValues(
-      run,
-      variables
-    ),
+    VariableValues: getAllVariableValues(run, variables),
 
     Video: videos,
 
-    VideoURL: videos[0]?.uri || null
+    VideoURL: videos[0]?.uri || null,
   };
 }
 
 // ============================================================
 // 13. 获取单个游戏的全部成绩
 // ============================================================
-
-
 
 async function getGameRuns(gameConfig, userId) {
   const game = await findGame(gameConfig.searchName);
@@ -1012,35 +878,23 @@ async function getGameRuns(gameConfig, userId) {
   // 获取历史成绩、完整分类和个人最佳排名
   // ========================================================
 
-  const [
-    allRuns,
-    allCategories,
-    personalBests
-  ] = await Promise.all([
-    getUserRuns(
-      userId,
-      game.id
-    ),
+  const [allRuns, allCategories, personalBests] = await Promise.all([
+    getUserRuns(userId, game.id),
 
-    getGameCategories(
-      game.id
-    ),
+    getGameCategories(game.id),
 
     // PB 只用于补充当前个人最佳成绩的排名
-    getPersonalBests(
-      userId,
-      game.id
-    ).catch(error => {
+    getPersonalBests(userId, game.id).catch((error) => {
       console.error(
-        `[Speedrun] ${gameConfig.name}：获取个人最佳排名失败：${error.message}`
+        `[Speedrun] ${gameConfig.name}：获取个人最佳排名失败：${error.message}`,
       );
 
       return [];
-    })
+    }),
   ]);
 
   console.log(
-    `[Speedrun] ${gameConfig.name}：历史成绩 ${allRuns.length} 条，游戏分类 ${allCategories.length} 个，个人最佳 ${personalBests.length} 条`
+    `[Speedrun] ${gameConfig.name}：历史成绩 ${allRuns.length} 条，游戏分类 ${allCategories.length} 个，个人最佳 ${personalBests.length} 条`,
   );
 
   // ========================================================
@@ -1056,26 +910,19 @@ async function getGameRuns(gameConfig, userId) {
       continue;
     }
 
-    personalBestRankMap.set(
-      run.id,
-      item.place ?? null
-    );
+    personalBestRankMap.set(run.id, item.place ?? null);
   }
 
   // ========================================================
   // 只保留 Full Game 分类
   // ========================================================
 
-  const fullGameCategories = allCategories.filter(category => {
-    return (
-      category &&
-      category.id &&
-      category.type === 'per-game'
-    );
+  const fullGameCategories = allCategories.filter((category) => {
+    return category && category.id && category.type === "per-game";
   });
 
   console.log(
-    `[Speedrun] ${gameConfig.name}：完整 Full Game 分类 ${fullGameCategories.length} 个`
+    `[Speedrun] ${gameConfig.name}：完整 Full Game 分类 ${fullGameCategories.length} 个`,
   );
 
   // ========================================================
@@ -1085,10 +932,7 @@ async function getGameRuns(gameConfig, userId) {
   const categoryMap = new Map();
 
   for (const category of fullGameCategories) {
-    categoryMap.set(
-      category.id,
-      category
-    );
+    categoryMap.set(category.id, category);
   }
 
   // ========================================================
@@ -1098,10 +942,7 @@ async function getGameRuns(gameConfig, userId) {
   const categoryRunsMap = new Map();
 
   for (const category of fullGameCategories) {
-    categoryRunsMap.set(
-      category.id,
-      []
-    );
+    categoryRunsMap.set(category.id, []);
   }
 
   let unmatchedRuns = 0;
@@ -1122,7 +963,7 @@ async function getGameRuns(gameConfig, userId) {
 
   if (unmatchedRuns > 0) {
     console.warn(
-      `[Speedrun] ${gameConfig.name}：有 ${unmatchedRuns} 条成绩不属于已获取的 Full Game 分类，已跳过`
+      `[Speedrun] ${gameConfig.name}：有 ${unmatchedRuns} 条成绩不属于已获取的 Full Game 分类，已跳过`,
     );
   }
 
@@ -1130,10 +971,10 @@ async function getGameRuns(gameConfig, userId) {
   // 生成分类处理列表
   // ========================================================
 
-  const categoryEntries = fullGameCategories.map(category => {
+  const categoryEntries = fullGameCategories.map((category) => {
     return {
       category,
-      items: categoryRunsMap.get(category.id) || []
+      items: categoryRunsMap.get(category.id) || [],
     };
   });
 
@@ -1144,20 +985,17 @@ async function getGameRuns(gameConfig, userId) {
   const variableResults = await runWithConcurrency(
     categoryEntries,
     VARIABLE_CONCURRENCY,
-    async entry => {
+    async (entry) => {
       try {
-        return await getCategoryVariables(
-          entry.category.id
-        );
-
+        return await getCategoryVariables(entry.category.id);
       } catch (error) {
         console.error(
-          `[Speedrun] 分类变量获取失败：${entry.category.name}（${entry.category.id}），${error.message}`
+          `[Speedrun] 分类变量获取失败：${entry.category.name}（${entry.category.id}），${error.message}`,
         );
 
         return [];
       }
-    }
+    },
   );
 
   // ========================================================
@@ -1166,28 +1004,24 @@ async function getGameRuns(gameConfig, userId) {
 
   const categories = [];
 
-  for (
-    let index = 0;
-    index < categoryEntries.length;
-    index++
-  ) {
+  for (let index = 0; index < categoryEntries.length; index++) {
     const entry = categoryEntries[index];
 
     const category = entry.category;
 
     const variables = variableResults[index];
 
-    const runs = entry.items.map(run => {
+    const runs = entry.items.map((run) => {
       return normalizeRun(
         {
           run,
 
           // 历史成绩本身没有排行榜名次
           // 只有当前 PB 才能从 PB 接口获得排名
-          place: personalBestRankMap.get(run.id) ?? null
+          place: personalBestRankMap.get(run.id) ?? null,
         },
         category,
-        variables
+        variables,
       );
     });
 
@@ -1201,21 +1035,13 @@ async function getGameRuns(gameConfig, userId) {
         return 1;
       }
 
-      if (
-        a.Rank !== null &&
-        b.Rank !== null &&
-        a.Rank !== b.Rank
-      ) {
+      if (a.Rank !== null && b.Rank !== null && a.Rank !== b.Rank) {
         return a.Rank - b.Rank;
       }
 
-      const timeA = a.submitted
-        ? new Date(a.submitted).getTime()
-        : 0;
+      const timeA = a.submitted ? new Date(a.submitted).getTime() : 0;
 
-      const timeB = b.submitted
-        ? new Date(b.submitted).getTime()
-        : 0;
+      const timeB = b.submitted ? new Date(b.submitted).getTime() : 0;
 
       return timeB - timeA;
     });
@@ -1227,11 +1053,11 @@ async function getGameRuns(gameConfig, userId) {
 
       type: category.type,
 
-      weblink: category.weblink || '',
+      weblink: category.weblink || "",
 
       variables,
 
-      runs
+      runs,
     });
   }
 
@@ -1239,15 +1065,12 @@ async function getGameRuns(gameConfig, userId) {
   // 统计结果
   // ========================================================
 
-  const totalRuns = categories.reduce(
-    (total, category) => {
-      return total + category.runs.length;
-    },
-    0
-  );
+  const totalRuns = categories.reduce((total, category) => {
+    return total + category.runs.length;
+  }, 0);
 
   console.log(
-    `[Speedrun] ${gameConfig.name}：最终整理 ${categories.length} 个 Full Game 分类，${totalRuns} 条历史成绩`
+    `[Speedrun] ${gameConfig.name}：最终整理 ${categories.length} 个 Full Game 分类，${totalRuns} 条历史成绩`,
   );
 
   return {
@@ -1257,56 +1080,43 @@ async function getGameRuns(gameConfig, userId) {
 
     abbreviation: game.abbreviation || null,
 
-    weblink: game.weblink || '',
+    weblink: game.weblink || "",
 
     assets: game.assets || null,
 
-    categories
+    categories,
   };
 }
-
 
 // ============================================================
 // 14. 获取全部游戏成绩
 // ============================================================
 
-
 async function fetchAllRuns() {
-  console.log('[Speedrun] 开始获取 Speedrun.com 数据');
+  console.log("[Speedrun] 开始获取 Speedrun.com 数据");
 
   const user = await findUser();
 
   const games = [];
 
   for (const gameConfig of SPEEDRUN_GAMES) {
-    console.log(
-      `[Speedrun] 正在获取：${gameConfig.name}`
-    );
+    console.log(`[Speedrun] 正在获取：${gameConfig.name}`);
 
     try {
-      const game = await getGameRuns(
-        gameConfig,
-        user.id
-      );
+      const game = await getGameRuns(gameConfig, user.id);
 
-      const runCount = game.categories.reduce(
-        (total, category) => {
-          return total + category.runs.length;
-        },
-        0
-      );
+      const runCount = game.categories.reduce((total, category) => {
+        return total + category.runs.length;
+      }, 0);
 
       games.push(game);
 
       console.log(
         `[Speedrun] ${gameConfig.name} 获取完成：` +
-        `${game.categories.length} 个分类，${runCount} 条成绩`
+          `${game.categories.length} 个分类，${runCount} 条成绩`,
       );
-
     } catch (error) {
-      console.error(
-        `[Speedrun] ${gameConfig.name} 获取失败：${error.message}`
-      );
+      console.error(`[Speedrun] ${gameConfig.name} 获取失败：${error.message}`);
 
       // 一个游戏失败，不影响其他游戏
       games.push({
@@ -1316,52 +1126,45 @@ async function fetchAllRuns() {
 
         abbreviation: null,
 
-        weblink: '',
+        weblink: "",
 
         assets: null,
 
         categories: [],
 
-        error: error.message
+        error: error.message,
       });
     }
   }
 
   // 统计所有游戏的有效成绩
-  const totalRuns = games.reduce(
-    (total, game) => {
-      return total + (game.categories || []).reduce(
-        (gameTotal, category) => {
-          return gameTotal + (
-            Array.isArray(category.runs)
-              ? category.runs.length
-              : 0
-          );
-        },
-        0
-      );
-    },
-    0
-  );
+  const totalRuns = games.reduce((total, game) => {
+    return (
+      total +
+      (game.categories || []).reduce((gameTotal, category) => {
+        return (
+          gameTotal + (Array.isArray(category.runs) ? category.runs.length : 0)
+        );
+      }, 0)
+    );
+  }, 0);
 
   // 不允许把空成绩结果写入缓存
   if (totalRuns === 0) {
     const errors = games
-      .filter(game => game.error)
-      .map(game => `${game.name}: ${game.error}`);
+      .filter((game) => game.error)
+      .map((game) => `${game.name}: ${game.error}`);
 
     throw new Error(
       errors.length > 0
-        ? `没有获取到任何成绩。${errors.join('；')}`
-        : 'API 请求成功，但没有获取到任何 Full Game 成绩'
+        ? `没有获取到任何成绩。${errors.join("；")}`
+        : "API 请求成功，但没有获取到任何 Full Game 成绩",
     );
   }
 
   const now = new Date().toISOString();
 
-  console.log(
-    `[Speedrun] 全部游戏处理完成，共获取 ${totalRuns} 条成绩`
-  );
+  console.log(`[Speedrun] 全部游戏处理完成，共获取 ${totalRuns} 条成绩`);
 
   return {
     schemaVersion: 1,
@@ -1371,7 +1174,7 @@ async function fetchAllRuns() {
 
       name: getDisplayName(user),
 
-      weblink: user.weblink || '',
+      weblink: user.weblink || "",
 
       signup: user.signup || null,
 
@@ -1379,14 +1182,14 @@ async function fetchAllRuns() {
 
       twitch: user.twitch || null,
 
-      youtube: user.youtube || null
+      youtube: user.youtube || null,
     },
 
     games,
 
     updatedAt: now,
 
-    cacheUpdatedAt: now
+    cacheUpdatedAt: now,
   };
 }
 
@@ -1404,16 +1207,12 @@ async function getSpeedrunData(forceRefresh = false) {
     cacheTime > 0 &&
     now - cacheTime < CACHE_TTL
   ) {
-    console.log(
-      '[Speedrun] 使用有效缓存，跳过 API 请求'
-    );
+    console.log("[Speedrun] 使用有效缓存，跳过 API 请求");
 
     return cacheData;
   }
 
-  console.log(
-    '[Speedrun] 缓存无效或已过期，开始重新获取数据'
-  );
+  console.log("[Speedrun] 缓存无效或已过期，开始重新获取数据");
 
   // 防止并发刷新
   if (refreshPromise) {
@@ -1426,9 +1225,7 @@ async function getSpeedrunData(forceRefresh = false) {
 
       // 再次确认数据中确实有成绩
       if (!hasAnyRuns(newData)) {
-        throw new Error(
-          '获取结果没有包含任何有效成绩，拒绝更新缓存'
-        );
+        throw new Error("获取结果没有包含任何有效成绩，拒绝更新缓存");
       }
 
       // 成功后才覆盖旧缓存
@@ -1438,12 +1235,9 @@ async function getSpeedrunData(forceRefresh = false) {
 
       cacheTime = Date.now();
 
-      console.log(
-        '[Speedrun] 缓存更新成功'
-      );
+      console.log("[Speedrun] 缓存更新成功");
 
       return cacheData;
-
     } finally {
       refreshPromise = null;
     }
@@ -1451,6 +1245,49 @@ async function getSpeedrunData(forceRefresh = false) {
 
   return refreshPromise;
 }
+
+// ============================================================
+// 15.1. 每日凌晨 4:00 自动刷新缓存
+// ============================================================
+
+function scheduleDailyRefresh() {
+  const now = new Date();
+  const nextRefresh = new Date(now);
+
+  // 下一次凌晨 4:00
+  nextRefresh.setHours(4, 0, 0, 0);
+
+  // 如果今天的 4:00 已经过了，则安排到明天
+  if (nextRefresh <= now) {
+    nextRefresh.setDate(nextRefresh.getDate() + 1);
+  }
+
+  const delay = nextRefresh.getTime() - now.getTime();
+
+  console.log(`[Speedrun] 下次自动刷新时间：${nextRefresh.toLocaleString()}`);
+
+  const timer = setTimeout(async () => {
+    console.log("[Speedrun] 开始每日凌晨 4:00 自动刷新");
+
+    try {
+      await getSpeedrunData(true);
+
+      console.log("[Speedrun] 每日自动刷新完成");
+    } catch (error) {
+      console.error(`[Speedrun] 每日自动刷新失败：${error.message}`);
+    } finally {
+      scheduleDailyRefresh();
+    }
+  }, delay);
+
+  // 不让定时器阻止 Node.js 进程正常退出
+  if (typeof timer.unref === "function") {
+    timer.unref();
+  }
+}
+
+// 模块加载后安排下一次刷新
+scheduleDailyRefresh();
 
 // ============================================================
 // 16. 查找缓存中的成绩
@@ -1463,7 +1300,7 @@ function findCachedRun(runId) {
 
   for (const game of cacheData.games) {
     for (const category of game.categories || []) {
-      const run = (category.runs || []).find(item => {
+      const run = (category.runs || []).find((item) => {
         return item.id === runId;
       });
 
@@ -1471,7 +1308,7 @@ function findCachedRun(runId) {
         return {
           game,
           category,
-          run
+          run,
         };
       }
     }
@@ -1494,8 +1331,8 @@ function createVideoInfo(uri, requestHost) {
   } catch (_) {
     return {
       url: uri,
-      type: 'external',
-      embedUrl: null
+      type: "external",
+      embedUrl: null,
     };
   }
 
@@ -1506,52 +1343,38 @@ function createVideoInfo(uri, requestHost) {
   // ========================================================
 
   if (
-    hostname === 'player.bilibili.com' &&
-    url.pathname.includes('player.html')
+    hostname === "player.bilibili.com" &&
+    url.pathname.includes("player.html")
   ) {
     return {
       url: uri,
-      type: 'bilibili',
-      embedUrl: url.href
+      type: "bilibili",
+      embedUrl: url.href,
     };
   }
 
-  if (
-    hostname === 'bilibili.com' ||
-    hostname.endsWith('.bilibili.com')
-  ) {
-    const match = url.pathname.match(
-      /\/video\/(BV[a-zA-Z0-9]+|av\d+)/i
-    );
+  if (hostname === "bilibili.com" || hostname.endsWith(".bilibili.com")) {
+    const match = url.pathname.match(/\/video\/(BV[a-zA-Z0-9]+|av\d+)/i);
 
     if (match) {
       const videoId = match[1];
 
-      const page = Math.max(
-        1,
-        Number(url.searchParams.get('p') || 1)
-      );
+      const page = Math.max(1, Number(url.searchParams.get("p") || 1));
 
-      let embedUrl =
-        'https://player.bilibili.com/player.html?';
+      let embedUrl = "https://player.bilibili.com/player.html?";
 
       if (/^BV/i.test(videoId)) {
-        embedUrl +=
-          `bvid=${encodeURIComponent(videoId)}`;
+        embedUrl += `bvid=${encodeURIComponent(videoId)}`;
       } else {
-        embedUrl +=
-          `aid=${encodeURIComponent(videoId.slice(2))}`;
+        embedUrl += `aid=${encodeURIComponent(videoId.slice(2))}`;
       }
 
-      embedUrl +=
-        `&page=${page}` +
-        '&high_quality=1' +
-        '&danmaku=0';
+      embedUrl += `&page=${page}` + "&high_quality=1" + "&danmaku=0";
 
       return {
         url: uri,
-        type: 'bilibili',
-        embedUrl
+        type: "bilibili",
+        embedUrl,
       };
     }
   }
@@ -1561,28 +1384,20 @@ function createVideoInfo(uri, requestHost) {
   // ========================================================
 
   if (
-    hostname === 'youtu.be' ||
-    hostname.endsWith('youtube.com') ||
-    hostname.endsWith('youtube-nocookie.com')
+    hostname === "youtu.be" ||
+    hostname.endsWith("youtube.com") ||
+    hostname.endsWith("youtube-nocookie.com")
   ) {
     let videoId = null;
 
-    if (hostname === 'youtu.be') {
-      videoId = url.pathname
-        .split('/')
-        .filter(Boolean)[0];
-
-    } else if (url.pathname === '/watch') {
-      videoId = url.searchParams.get('v');
-
+    if (hostname === "youtu.be") {
+      videoId = url.pathname.split("/").filter(Boolean)[0];
+    } else if (url.pathname === "/watch") {
+      videoId = url.searchParams.get("v");
     } else {
-      const parts = url.pathname
-        .split('/')
-        .filter(Boolean);
+      const parts = url.pathname.split("/").filter(Boolean);
 
-      if (
-        ['embed', 'shorts', 'live'].includes(parts[0])
-      ) {
+      if (["embed", "shorts", "live"].includes(parts[0])) {
         videoId = parts[1] || null;
       }
     }
@@ -1590,9 +1405,8 @@ function createVideoInfo(uri, requestHost) {
     if (videoId) {
       return {
         url: uri,
-        type: 'youtube',
-        embedUrl:
-          `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`
+        type: "youtube",
+        embedUrl: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`,
       };
     }
   }
@@ -1601,66 +1415,47 @@ function createVideoInfo(uri, requestHost) {
   // Twitch
   // ========================================================
 
-  if (
-    hostname === 'twitch.tv' ||
-    hostname.endsWith('.twitch.tv')
-  ) {
-    const parts = url.pathname
-      .split('/')
-      .filter(Boolean);
+  if (hostname === "twitch.tv" || hostname.endsWith(".twitch.tv")) {
+    const parts = url.pathname.split("/").filter(Boolean);
 
-    const parent = String(requestHost || '')
-      .split(':')[0];
+    const parent = String(requestHost || "").split(":")[0];
 
-    if (
-      parent &&
-      /^[a-zA-Z0-9.-]+$/.test(parent)
-    ) {
-      if (
-        parts[0] === 'videos' &&
-        parts[1]
-      ) {
+    if (parent && /^[a-zA-Z0-9.-]+$/.test(parent)) {
+      if (parts[0] === "videos" && parts[1]) {
         return {
           url: uri,
-          type: 'twitch',
+          type: "twitch",
           embedUrl:
             `https://player.twitch.tv/?video=v${encodeURIComponent(parts[1])}` +
-            `&parent=${encodeURIComponent(parent)}`
+            `&parent=${encodeURIComponent(parent)}`,
         };
       }
 
-      if (
-        parts[0] === 'clip' &&
-        parts[1]
-      ) {
+      if (parts[0] === "clip" && parts[1]) {
         return {
           url: uri,
-          type: 'twitch',
+          type: "twitch",
           embedUrl:
             `https://clips.twitch.tv/embed?clip=${encodeURIComponent(parts[1])}` +
-            `&parent=${encodeURIComponent(parent)}`
+            `&parent=${encodeURIComponent(parent)}`,
         };
       }
 
-      if (
-        parts[0] === 'clips' &&
-        parts[1] &&
-        parts[2]
-      ) {
+      if (parts[0] === "clips" && parts[1] && parts[2]) {
         return {
           url: uri,
-          type: 'twitch',
+          type: "twitch",
           embedUrl:
             `https://clips.twitch.tv/embed?clip=${encodeURIComponent(parts[2])}` +
-            `&parent=${encodeURIComponent(parent)}`
+            `&parent=${encodeURIComponent(parent)}`,
         };
       }
     }
 
     return {
       url: uri,
-      type: 'twitch',
-      embedUrl: null
+      type: "twitch",
+      embedUrl: null,
     };
   }
 
@@ -1668,22 +1463,16 @@ function createVideoInfo(uri, requestHost) {
   // Vimeo
   // ========================================================
 
-  if (
-    hostname === 'vimeo.com' ||
-    hostname.endsWith('.vimeo.com')
-  ) {
-    const parts = url.pathname
-      .split('/')
-      .filter(Boolean);
+  if (hostname === "vimeo.com" || hostname.endsWith(".vimeo.com")) {
+    const parts = url.pathname.split("/").filter(Boolean);
 
-    const videoId = parts.find(part => /^\d+$/.test(part));
+    const videoId = parts.find((part) => /^\d+$/.test(part));
 
     if (videoId) {
       return {
         url: uri,
-        type: 'vimeo',
-        embedUrl:
-          `https://player.vimeo.com/video/${videoId}`
+        type: "vimeo",
+        embedUrl: `https://player.vimeo.com/video/${videoId}`,
       };
     }
   }
@@ -1695,8 +1484,8 @@ function createVideoInfo(uri, requestHost) {
   if (/\.(mp4|webm|ogg|m3u8)(?:$|\?)/i.test(uri)) {
     return {
       url: uri,
-      type: 'direct',
-      embedUrl: uri
+      type: "direct",
+      embedUrl: uri,
     };
   }
 
@@ -1706,11 +1495,10 @@ function createVideoInfo(uri, requestHost) {
 
   return {
     url: uri,
-    type: 'external',
-    embedUrl: null
+    type: "external",
+    embedUrl: null,
   };
 }
-
 
 // ============================================================
 // 18. Express Router
@@ -1724,42 +1512,52 @@ function createSpeedrunRouter() {
   // ----------------------------------------------------------
 
   function sendPage(fileName, res) {
-    const filePath = path.join(
-      STATIC_DIR,
-      fileName
-    );
+    const filePath = path.join(STATIC_DIR, fileName);
 
-    res.sendFile(filePath, error => {
+    res.sendFile(filePath, (error) => {
       if (error && !res.headersSent) {
-        console.error(
-          `[Speedrun] 页面加载失败 ${fileName}：${error.message}`
-        );
+        console.error(`[Speedrun] 页面加载失败 ${fileName}：${error.message}`);
 
-        res.status(error.statusCode || 500).send(
-          '页面加载失败'
-        );
+        res.status(error.statusCode || 500).send("页面加载失败");
       }
     });
   }
 
   // 分支主页
-  router.get('/', (req, res) => {
-    sendPage('index.html', res);
+  router.get("/", (req, res) => {
+    sendPage("index.html", res);
   });
 
   // 成绩列表
-  router.get('/runlist', (req, res) => {
-    sendPage('runlist.html', res);
+  router.get("/runlist", (req, res) => {
+    sendPage("runlist.html", res);
+  });
+
+  // 直接读取成绩缓存文件
+  // GET /runlist.json
+  router.get("/runlist.json", (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+
+    res.sendFile(CACHE_FILE, (error) => {
+      if (error && !res.headersSent) {
+        console.error(`[Speedrun] 成绩缓存文件读取失败：${error.message}`);
+
+        res.status(error.statusCode || 500).json({
+          success: false,
+          error: "成绩缓存文件读取失败",
+        });
+      }
+    });
   });
 
   // 视频播放
-  router.get('/runvideo', (req, res) => {
-    sendPage('runvideo.html', res);
+  router.get("/runvideo", (req, res) => {
+    sendPage("runvideo.html", res);
   });
 
   // 关于切片组
-  router.get('/about', (req, res) => {
-    sendPage('about.html', res);
+  router.get("/about", (req, res) => {
+    sendPage("about.html", res);
   });
 
   // ----------------------------------------------------------
@@ -1767,162 +1565,128 @@ function createSpeedrunRouter() {
   // GET /api/about/members
   // ----------------------------------------------------------
 
-  router.get(
-    '/api/about/members',
-    (req, res) => {
-      try {
-        // 配置文件不存在时，返回空成员列表
-        if (!fs.existsSync(ADMIN_CONFIG_FILE)) {
-          return res.json({
-            success: true,
-            members: []
-          });
-        }
-
-        const raw = fs.readFileSync(
-          ADMIN_CONFIG_FILE,
-          'utf8'
-        );
-
-        const config = JSON.parse(raw);
-
-        const sourceMembers = Array.isArray(config.members)
-          ? config.members
-          : [];
-
-        // 只公开页面需要的信息
-        const members = sourceMembers
-          .filter(member => {
-            return (
-              member &&
-              Number.isSafeInteger(Number(member.index)) &&
-              Number(member.index) >= 0 &&
-              typeof member.nickname === 'string' &&
-              typeof member.position === 'string'
-            );
-          })
-          .map(member => {
-            let bilibili = '';
-
-            try {
-              const url = new URL(
-                String(member.bilibili || '')
-              );
-
-              if (
-                url.protocol === 'https:' &&
-                (
-                  url.hostname === 'bilibili.com' ||
-                  url.hostname.endsWith('.bilibili.com')
-                )
-              ) {
-                bilibili = url.href;
-              }
-            } catch (_) {}
-
-            return {
-              index: Number(member.index),
-
-              nickname: member.nickname,
-
-              position: member.position,
-
-              bilibili
-            };
-          })
-          .sort((a, b) => a.index - b.index);
-
+  router.get("/api/about/members", (req, res) => {
+    try {
+      // 配置文件不存在时，返回空成员列表
+      if (!fs.existsSync(ADMIN_CONFIG_FILE)) {
         return res.json({
           success: true,
-          members
-        });
-
-      } catch (error) {
-        console.error(
-          `[Speedrun] 成员信息读取失败：${error.message}`
-        );
-
-        return res.status(500).json({
-          success: false,
-          error: '成员信息读取失败'
+          members: [],
         });
       }
+
+      const raw = fs.readFileSync(ADMIN_CONFIG_FILE, "utf8");
+
+      const config = JSON.parse(raw);
+
+      const sourceMembers = Array.isArray(config.members) ? config.members : [];
+
+      // 只公开页面需要的信息
+      const members = sourceMembers
+        .filter((member) => {
+          return (
+            member &&
+            Number.isSafeInteger(Number(member.index)) &&
+            Number(member.index) >= 0 &&
+            typeof member.nickname === "string" &&
+            typeof member.position === "string"
+          );
+        })
+        .map((member) => {
+          let bilibili = "";
+
+          try {
+            const url = new URL(String(member.bilibili || ""));
+
+            if (
+              url.protocol === "https:" &&
+              (url.hostname === "bilibili.com" ||
+                url.hostname.endsWith(".bilibili.com"))
+            ) {
+              bilibili = url.href;
+            }
+          } catch (_) {}
+
+          return {
+            index: Number(member.index),
+
+            nickname: member.nickname,
+
+            position: member.position,
+
+            bilibili,
+          };
+        })
+        .sort((a, b) => a.index - b.index);
+
+      return res.json({
+        success: true,
+        members,
+      });
+    } catch (error) {
+      console.error(`[Speedrun] 成员信息读取失败：${error.message}`);
+
+      return res.status(500).json({
+        success: false,
+        error: "成员信息读取失败",
+      });
     }
-  );
+  });
 
   // ----------------------------------------------------------
   // 获取关于页面的成员信息
   // GET /api/about/members
   // ----------------------------------------------------------
 
-  router.get(
-    '/api/about/members',
-    (req, res) => {
-      const ADMIN_CONFIG_FILE = path.join(
-        ROOT,
-        'config',
-        'admin',
-        'admin.json'
-      );
+  router.get("/api/about/members", (req, res) => {
+    const ADMIN_CONFIG_FILE = path.join(ROOT, "config", "admin", "admin.json");
 
-      try {
-        if (!fs.existsSync(ADMIN_CONFIG_FILE)) {
-          return res.json({
-            success: true,
-            members: []
-          });
-        }
-
-        const content = fs.readFileSync(
-          ADMIN_CONFIG_FILE,
-          'utf8'
-        );
-
-        const config = JSON.parse(content);
-
-        const members = Array.isArray(config.members)
-          ? config.members
-          : [];
-
-        const safeMembers = members
-          .filter(member => {
-            return (
-              member &&
-              Number.isInteger(Number(member.index)) &&
-              Number(member.index) >= 0 &&
-              typeof member.nickname === 'string' &&
-              typeof member.position === 'string' &&
-              typeof member.bilibili === 'string' &&
-              /^https:\/\/(?:www\.)?bilibili\.com\//i.test(
-                member.bilibili
-              )
-            );
-          })
-          .map(member => ({
-            index: Number(member.index),
-            nickname: member.nickname,
-            position: member.position,
-            bilibili: member.bilibili
-          }));
-
+    try {
+      if (!fs.existsSync(ADMIN_CONFIG_FILE)) {
         return res.json({
           success: true,
-          members: safeMembers
-        });
-
-      } catch (error) {
-        console.error(
-          '[About] 读取成员配置失败：',
-          error.message
-        );
-
-        return res.status(500).json({
-          success: false,
-          error: '读取成员信息失败'
+          members: [],
         });
       }
+
+      const content = fs.readFileSync(ADMIN_CONFIG_FILE, "utf8");
+
+      const config = JSON.parse(content);
+
+      const members = Array.isArray(config.members) ? config.members : [];
+
+      const safeMembers = members
+        .filter((member) => {
+          return (
+            member &&
+            Number.isInteger(Number(member.index)) &&
+            Number(member.index) >= 0 &&
+            typeof member.nickname === "string" &&
+            typeof member.position === "string" &&
+            typeof member.bilibili === "string" &&
+            /^https:\/\/(?:www\.)?bilibili\.com\//i.test(member.bilibili)
+          );
+        })
+        .map((member) => ({
+          index: Number(member.index),
+          nickname: member.nickname,
+          position: member.position,
+          bilibili: member.bilibili,
+        }));
+
+      return res.json({
+        success: true,
+        members: safeMembers,
+      });
+    } catch (error) {
+      console.error("[About] 读取成员配置失败：", error.message);
+
+      return res.status(500).json({
+        success: false,
+        error: "读取成员信息失败",
+      });
     }
-  );
+  });
 
   // ----------------------------------------------------------
   // 获取成绩数据
@@ -1931,41 +1695,36 @@ function createSpeedrunRouter() {
 
   async function handleGetRuns(req, res) {
     try {
-      let forceRefresh = req.query.refresh === '1';
+      let data = cacheData;
 
-      // 手动刷新限流，避免公开接口被反复触发
-      if (forceRefresh) {
+      // 只有显式传入 refresh=1 时，才允许手动请求 API
+      if (req.query.refresh === "1") {
         const now = Date.now();
 
-        if (
-          now - lastManualRefreshTime <
-          MANUAL_REFRESH_INTERVAL
-        ) {
-          forceRefresh = false;
-
-        } else {
+        if (now - lastManualRefreshTime >= MANUAL_REFRESH_INTERVAL) {
           lastManualRefreshTime = now;
+
+          data = await getSpeedrunData(true);
+        } else {
+          console.warn("[Speedrun] 手动刷新过于频繁，返回现有缓存");
         }
       }
-
-      const data = await getSpeedrunData(forceRefresh);
 
       return res.json({
         success: true,
 
-        stale: false,
+        stale: !hasAnyRuns(data),
 
-        notice: null,
+        notice: hasAnyRuns(data)
+          ? null
+          : "当前暂无有效成绩缓存，等待每日凌晨 4:00 自动刷新",
 
-        ...data
+        ...data,
       });
-
     } catch (error) {
-      console.error(
-        `[Speedrun] 获取成绩失败：${error.message}`
-      );
+      console.error(`[Speedrun] 获取成绩失败：${error.message}`);
 
-      // 只有真正存在成绩的旧缓存，才允许作为备用数据
+      // API 请求失败时保留旧缓存
       if (hasAnyRuns(cacheData)) {
         return res.json({
           success: true,
@@ -1976,35 +1735,28 @@ function createSpeedrunRouter() {
 
           error: error.message,
 
-          ...cacheData
+          ...cacheData,
         });
       }
 
-      // 没有历史成绩时，明确返回获取失败
       return res.status(502).json({
         success: false,
 
-        stale: false,
+        stale: true,
 
-        notice: 'Speedrun.com 数据获取失败，当前没有可用的历史缓存',
+        notice: "当前没有可用的历史缓存",
 
         error: error.message,
 
-        games: []
+        games: [],
       });
     }
   }
 
-  router.get(
-    '/api/speedrun/runs',
-    handleGetRuns
-  );
+  router.get("/api/speedrun/runs", handleGetRuns);
 
   // 兼容简短接口
-  router.get(
-    '/api/runs',
-    handleGetRuns
-  );
+  router.get("/api/runs", handleGetRuns);
 
   // ----------------------------------------------------------
   // 获取单条成绩的视频信息
@@ -2012,13 +1764,13 @@ function createSpeedrunRouter() {
   // ----------------------------------------------------------
 
   function handleGetVideo(req, res) {
-    const runId = String(req.params.runId || '');
+    const runId = String(req.params.runId || "");
 
     if (!/^[a-zA-Z0-9_-]+$/.test(runId)) {
       return res.status(400).json({
         success: false,
 
-        error: 'Run ID 格式不正确'
+        error: "Run ID 格式不正确",
       });
     }
 
@@ -2028,7 +1780,7 @@ function createSpeedrunRouter() {
       return res.status(404).json({
         success: false,
 
-        error: '没有找到该成绩，请先加载成绩列表'
+        error: "没有找到该成绩，请先加载成绩列表",
       });
     }
 
@@ -2036,39 +1788,32 @@ function createSpeedrunRouter() {
 
     const rawVideos = run.videos || {};
 
-    const videos = getVideoLinks(rawVideos).map(item => {
+    const videos = getVideoLinks(rawVideos).map((item) => {
       return {
         ...item,
 
-        ...createVideoInfo(
-          item.uri,
-          req.get('host')
-        )
+        ...createVideoInfo(item.uri, req.get("host")),
       };
     });
 
     return res.json({
       success: true,
 
-      stale: Boolean(
-        cacheTime === 0 ||
-        Date.now() - cacheTime >= CACHE_TTL
-      ),
+      stale: Boolean(cacheTime === 0 || Date.now() - cacheTime >= CACHE_TTL),
 
       notice:
-        cacheTime === 0 ||
-        Date.now() - cacheTime >= CACHE_TTL
+        cacheTime === 0 || Date.now() - cacheTime >= CACHE_TTL
           ? STALE_MESSAGE
           : null,
 
       game: {
         id: game.id,
-        name: game.name
+        name: game.name,
       },
 
       category: {
         id: category.id,
-        name: category.name
+        name: category.name,
       },
 
       run: {
@@ -2094,57 +1839,48 @@ function createSpeedrunRouter() {
 
         videos: rawVideos,
 
-        videoList: videos
-      }
+        videoList: videos,
+      },
     });
   }
 
-  router.get(
-    '/api/speedrun/run/:runId/video',
-    handleGetVideo
-  );
+  router.get("/api/speedrun/run/:runId/video", handleGetVideo);
 
   // 兼容简短接口
-  router.get(
-    '/api/speedrun/video/:runId',
-    handleGetVideo
-  );
+  router.get("/api/speedrun/video/:runId", handleGetVideo);
 
   // ----------------------------------------------------------
   // 获取单条成绩完整信息
   // GET /api/speedrun/run/:runId
   // ----------------------------------------------------------
 
-  router.get(
-    '/api/speedrun/run/:runId',
-    (req, res) => {
-      const runId = String(req.params.runId || '');
+  router.get("/api/speedrun/run/:runId", (req, res) => {
+    const runId = String(req.params.runId || "");
 
-      if (!/^[a-zA-Z0-9_-]+$/.test(runId)) {
-        return res.status(400).json({
-          success: false,
+    if (!/^[a-zA-Z0-9_-]+$/.test(runId)) {
+      return res.status(400).json({
+        success: false,
 
-          error: 'Run ID 格式不正确'
-        });
-      }
-
-      const result = findCachedRun(runId);
-
-      if (!result) {
-        return res.status(404).json({
-          success: false,
-
-          error: '没有找到该成绩'
-        });
-      }
-
-      return res.json({
-        success: true,
-
-        ...result
+        error: "Run ID 格式不正确",
       });
     }
-  );
+
+    const result = findCachedRun(runId);
+
+    if (!result) {
+      return res.status(404).json({
+        success: false,
+
+        error: "没有找到该成绩",
+      });
+    }
+
+    return res.json({
+      success: true,
+
+      ...result,
+    });
+  });
 
   return router;
 }
@@ -2156,5 +1892,5 @@ function createSpeedrunRouter() {
 module.exports = {
   createSpeedrunRouter,
 
-  getSpeedrunData
+  getSpeedrunData,
 };
