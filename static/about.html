@@ -550,6 +550,43 @@
 
   <script>
     // ========================================================
+    // About 页面卡片入场动画
+    // ========================================================
+
+    (function () {
+      const cards = document.querySelectorAll('.fixed-card');
+
+      if (!cards.length) return;
+
+      if (!('IntersectionObserver' in window)) {
+        cards.forEach(card => {
+          card.classList.add('visible');
+        });
+
+        return;
+      }
+
+      const observer = new IntersectionObserver(
+        entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+            }
+          });
+        },
+        {
+          threshold: 0.15
+        }
+      );
+
+      cards.forEach(card => {
+        observer.observe(card);
+      });
+    })();
+  </script>
+  
+  <script>
+    // ========================================================
     // 工具
     // ========================================================
 
