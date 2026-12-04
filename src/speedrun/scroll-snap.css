@@ -569,73 +569,13 @@ body {
   flex-wrap: wrap;
 }
 
-/* ---------- 第二页：自定义外侧滚动条 ---------- */
-.page2-card {
-  padding-bottom: 24px;
-}
+/* ---------- 第二页：固定记录区域 ---------- */
 
-.page2-card .heading {
-  margin: 0 0 16px;
-  flex-shrink: 0;
-}
-
-.custom-scroll-area {
+.records-area {
   flex: 1;
-  display: flex;
-  gap: 10px;
-  overflow: hidden;
   min-height: 0;
-}
-
-/* 左侧滚动条轨道 */
-.scroll-track {
-  position: relative;
-  width: 6px;
-  flex-shrink: 0;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.08);
-  overflow: hidden;
-}
-
-[data-theme="dark"] .scroll-track {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-/* 滚动条滑块 */
-.scroll-thumb {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  min-height: 30px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--color-blurple), var(--color-coral));
-  box-shadow: 0 0 12px rgba(109, 93, 252, 0.4);
-  transition: transform 80ms linear;
-  will-change: transform, height;
-}
-
-[data-theme="dark"] .scroll-thumb {
-  background: linear-gradient(
-    180deg,
-    var(--color-champagne),
-    var(--color-mint)
-  );
-  box-shadow: 0 0 12px rgba(228, 184, 99, 0.35);
-}
-
-/* 真正滚动的内容 */
-.scroll-content {
-  flex: 1;
   min-width: 0;
-  overflow-y: auto;
-  padding-right: 4px;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.scroll-content::-webkit-scrollbar {
-  display: none;
+  overflow: hidden;
 }
 
 /* 表格紧凑风格 */
@@ -657,7 +597,7 @@ body {
 }
 
 .wr-table td {
-  padding: 12px;
+  padding: 8px 12px;
   background: rgba(255, 255, 255, 0.04);
   vertical-align: middle;
 }
@@ -1252,4 +1192,16 @@ body {
       0 0 19px rgba(218, 139, 94, 0.58),
       inset 0 1px 5px rgba(255, 255, 255, 0.8);
   }
+}
+
+/* 更多记录提示 */
+.wr-more-cell {
+  padding: 2px 12px 4px !important;
+  background: transparent !important;
+  border: none !important;
+  text-align: center;
+  color: var(--text-muted, rgba(255, 255, 255, 0.45));
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 5px;
 }
