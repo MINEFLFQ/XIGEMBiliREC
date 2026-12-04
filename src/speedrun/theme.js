@@ -91,7 +91,7 @@
     const links = [
       { href: '/', label: '主页' },
       { href: '/runlist', label: '速通记录' },
-      { href: '/about', label: '关于切片组' }
+      { href: '/about', label: '关于速通' }
     ];
 
     const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -107,7 +107,7 @@
               alt="logo"
               onerror="this.style.display='none'"
             >
-            <span>猴几切片组</span>
+            <span>国外速通大神Yihou</span>
           </a>
 
           <nav>
@@ -151,7 +151,7 @@
     el.outerHTML = `
       <footer class="site-footer">
         <div class="container" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
-          <a href="/liveclip/">进入切片平台</a>
+          <a href="https://space.bilibili.com/3493076146325826">井宿四</a>
           <p style="margin: 0;">
             XIGEMBiliREC ·
             <span id="appVersion">正在获取版本...</span>

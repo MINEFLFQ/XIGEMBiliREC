@@ -14,6 +14,339 @@ body {
   overflow-x: hidden;
 }
 
+/* ============================================================
+   个人速通主页改版
+   ============================================================ */
+
+/* 统一入口卡片 */
+.profile-link-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 440px;
+  margin: 16px auto 0;
+}
+
+.profile-link-card {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 13px;
+  width: 100%;
+  min-height: 62px;
+  box-sizing: border-box;
+  padding: 11px 16px;
+  border: 1px solid rgba(128, 128, 128, 0.12);
+  border-radius: 15px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  cursor: pointer;
+}
+
+.profile-link-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-blurple);
+  box-shadow: var(--shadow-raised);
+}
+
+[data-theme="dark"] .profile-link-card:hover {
+  border-color: var(--color-champagne);
+}
+
+.profile-link-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #292929;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.profile-link-icon svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+
+.profile-link-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  text-align: left;
+}
+
+.profile-link-title {
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.profile-link-subtitle {
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.profile-link-arrow {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: 17px;
+}
+
+.profile-link-bilibili {
+  background: #FFFFFF;
+  color: #00A1D6;
+}
+
+.profile-link-speedrun {
+  background: #FFFFFF;
+  color: #292929;
+}
+
+.profile-link-more {
+  background: #FFFFFF;
+  color: var(--color-blurple);
+}
+
+.profile-link-github {
+  background: #FFFFFF;
+  color: #292929;
+}
+
+/* 第一页：标题与头像同行 */
+.page1-content {
+  margin-top: 0;
+}
+
+.page1-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+
+.page1-heading-row .display {
+  margin: 0;
+  text-align: left;
+  font-size: 38px;
+}
+
+.page1-heading-row .avatar-link {
+  position: relative;
+  top: auto;
+  right: auto;
+  left: auto;
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  border-radius: 24px;
+}
+
+.page1-content p {
+  margin-bottom: 10px;
+}
+
+.page1-content .profile-link-list {
+  margin-top: 14px;
+}
+
+.page1-actions {
+  display: none;
+}
+
+/* 第二页：表格下方入口 */
+.page2-card {
+  gap: 0;
+}
+
+.page2-actions {
+  flex-direction: row;
+  max-width: none;
+  margin-top: 12px;
+}
+
+.page2-actions .profile-link-card {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 第三页：游戏介绍和排行榜入口 */
+.page3-content {
+  padding: 0 24px;
+  gap: 14px;
+}
+
+.page3-content p {
+  max-width: 560px;
+}
+
+.page3-actions {
+  max-width: 480px;
+  margin-top: 12px;
+}
+
+.game-rank-card {
+  justify-content: space-between;
+}
+
+.game-rank-links {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+}
+
+.game-rank-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.game-rank-links a:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.16);
+}
+
+.game-rank-links img {
+  display: block;
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
+}
+
+/* 第四页：个人介绍 */
+.page4-content {
+  max-width: 480px;
+  gap: 12px;
+}
+
+.page4-content .page4-eyebrow {
+  margin-bottom: 2px;
+}
+
+.page4-content .heading {
+  margin: 0;
+}
+
+.page4-content .page4-handle {
+  margin-top: -8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+
+.page4-content .profile-link-list {
+  margin-top: 12px;
+}
+
+/* 移动端 */
+@media (max-width: 900px) {
+  .page1-content {
+    margin-top: 0;
+  }
+
+  .page1-heading-row .display {
+    font-size: 30px;
+  }
+
+  .page1-heading-row .avatar-link {
+    width: 84px;
+    height: 84px;
+    border-radius: 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .page1-heading-row {
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .page1-heading-row .display {
+    font-size: 25px;
+  }
+
+  .page1-heading-row .avatar-link {
+    width: 68px;
+    height: 68px;
+    border-radius: 17px;
+  }
+
+  .profile-link-card {
+    min-height: 56px;
+    padding: 9px 11px;
+    gap: 10px;
+  }
+
+  .profile-link-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .profile-link-title {
+    font-size: 12px;
+  }
+
+  .profile-link-subtitle {
+    font-size: 9px;
+  }
+
+  .page2-actions {
+    flex-direction: column;
+  }
+
+  .page3-content {
+    padding: 0 4px;
+    gap: 10px;
+  }
+
+  .page3-content .heading {
+    font-size: 25px;
+  }
+
+  .page3-content p {
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .page3-actions {
+    margin-top: 6px;
+  }
+
+  .game-rank-links a {
+    width: 36px;
+    height: 36px;
+  }
+
+  .game-rank-links img {
+    width: 22px;
+    height: 22px;
+  }
+
+  .page4-content {
+    gap: 10px;
+  }
+}
+
 /* ---------- 全屏区块 ---------- */
 .snap-section {
   min-height: calc(100vh - var(--nav-height));

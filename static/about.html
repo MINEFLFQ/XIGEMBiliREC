@@ -1,746 +1,159 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e0e5ec">
-
-  <title>关于切片组 · 猴几切片组</title>
+  <title>关于速通 · 国外速通大神Yihou</title>
 
   <link rel="stylesheet" href="/src/style.css">
   <link rel="stylesheet" href="/src/speedrun/scroll-snap.css">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap"
-    rel="stylesheet"
-  >
-
   <link rel="icon" type="image/png" href="/src/speedrun/logo.png">
 
   <script>
-    document.documentElement.setAttribute(
-      'data-theme',
-      (function () {
-        try {
-          return localStorage.getItem('xigem-theme') === 'dark'
-            ? 'dark'
-            : 'light';
-        } catch (e) {
-          return 'light';
-        }
-      })()
-    );
+    document.documentElement.setAttribute('data-theme', (function () {
+      try { return localStorage.getItem('xigem-theme') === 'dark' ? 'dark' : 'light'; }
+      catch (e) { return 'light'; }
+    })());
   </script>
 
   <style>
-    /* ========================================================
-       第一页：整体概述
-       ======================================================== */
-
-    .about-intro-card {
-      border-radius: 28px;
+    .speedrun-about {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: relative;
+      z-index: 2;
     }
 
-    .about-intro-card .page1-content {
-      margin-top: 136px;
-    }
-
-    .about-intro-card .page1-content .display {
-      text-align: center;
-    }
-
-    /* ========================================================
-       第二页：成员列表
-       ======================================================== */
-
-    .about-members-card {
-      padding: 32px;
-      overflow: hidden;
-    }
-
-    .about-members-heading {
-      flex-shrink: 0;
-      margin-bottom: 20px;
-    }
-
-    .about-members-heading .heading {
+    .speedrun-about h1 {
       margin: 0;
-      font-size: 30px;
-      font-weight: 700;
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 900;
       letter-spacing: -0.04em;
     }
 
-    .about-members-heading p {
-      margin: 8px 0 0;
+    .speedrun-about > p {
+      margin: 0;
       color: var(--color-text-muted);
-      font-size: 12px;
-      line-height: 1.7;
+      font-size: 14px;
+      line-height: 2;
     }
 
-    .about-member-scroll {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 4px 8px 8px 2px;
-
-      scrollbar-width: thin;
-      scrollbar-color: var(--color-blurple) transparent;
-    }
-
-    [data-theme="dark"] .about-member-scroll {
-      scrollbar-color: var(--color-champagne) transparent;
-    }
-
-    .about-member-scroll::-webkit-scrollbar {
-      width: 5px;
-    }
-
-    .about-member-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    .about-member-scroll::-webkit-scrollbar-thumb {
-      border-radius: 999px;
-      background: var(--color-blurple);
-    }
-
-    [data-theme="dark"] .about-member-scroll::-webkit-scrollbar-thumb {
-      background: var(--color-champagne);
-    }
-
-    .about-member-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .about-member {
-      position: relative;
-
+    .speedrun-game {
       display: flex;
       align-items: center;
-      gap: 16px;
-
-      min-height: 88px;
-      padding: 14px 17px;
-
-      border: 1px solid rgba(128, 128, 128, 0.10);
+      gap: 17px;
+      padding: 18px;
       border-radius: 18px;
-
-      background: rgba(255, 255, 255, 0.32);
-
-      transition:
-        transform 220ms ease,
-        background 220ms ease,
-        box-shadow 220ms ease;
-    }
-
-    [data-theme="dark"] .about-member {
-      border-color: rgba(255, 255, 255, 0.06);
-      background: rgba(255, 255, 255, 0.035);
-    }
-
-    .about-member:hover {
-      transform: translateY(-2px);
-      background: rgba(109, 93, 252, 0.07);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-    }
-
-    [data-theme="dark"] .about-member:hover {
-      background: rgba(228, 184, 99, 0.07);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-    }
-
-    .about-member-avatar {
-      width: 58px;
-      height: 58px;
-      flex-shrink: 0;
-
-      border-radius: 16px;
-      object-fit: cover;
-
       background: var(--surface-raised);
       box-shadow: var(--shadow-raised);
     }
 
-    .about-member-info {
+    .speedrun-game img {
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+      object-fit: contain;
+      border-radius: 13px;
+      background: #FFFFFF;
+      padding: 7px;
+      box-sizing: border-box;
+    }
+
+    .speedrun-game-info {
       flex: 1;
       min-width: 0;
     }
 
-    .about-member-name {
-      overflow-wrap: anywhere;
-
-      color: var(--color-text);
-      font-size: 15px;
-      font-weight: 700;
-      line-height: 1.5;
+    .speedrun-game-info h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
     }
 
-    .about-member-position {
-      display: inline-flex;
-      align-items: center;
-
-      margin-top: 5px;
-      padding: 4px 10px;
-
-      border-radius: 8px;
-
-      background: var(--surface-raised);
-      box-shadow: var(--shadow-raised);
-
-      color: var(--color-text-muted);
-      font-size: 11px;
-      font-weight: 600;
-    }
-
-    .about-member-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-
-      flex-shrink: 0;
-
-      min-height: 38px;
-      padding: 0 14px;
-
-      border-radius: 999px;
-
-      background: var(--surface-raised);
-      box-shadow: var(--shadow-raised);
-
-      color: var(--color-text);
-      font-size: 11px;
-      font-weight: 700;
-      text-decoration: none;
-
-      transition:
-        transform 180ms ease,
-        box-shadow 180ms ease,
-        color 180ms ease;
-    }
-
-    .about-member-link:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-raised-hover);
-      color: var(--color-blurple);
-    }
-
-    [data-theme="dark"] .about-member-link:hover {
-      color: var(--color-champagne);
-    }
-
-    .about-member-link svg {
-      width: 15px;
-      height: 15px;
-      flex-shrink: 0;
-    }
-
-    .about-member-empty {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-
-      min-height: 180px;
-      gap: 10px;
-
-      color: var(--color-text-muted);
-      font-size: 13px;
-      text-align: center;
-    }
-
-    .about-member-empty-icon {
-      font-size: 32px;
-      opacity: 0.55;
-    }
-
-    /* ========================================================
-       第三页：声明
-       ======================================================== */
-
-    .about-statement-card {
-      border-radius: 28px;
-    }
-
-    .about-statement-card .page3-content {
-      padding: 0 40px;
-    }
-
-    /* ========================================================
-       第四页：招募
-       ======================================================== */
-
-    .about-recruit-card {
-      border-radius: 28px;
-    }
-
-    .about-recruit-content {
-      position: relative;
-      z-index: 2;
-
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-
-      flex: 1;
-      gap: 14px;
-
-      text-align: center;
-    }
-
-    .about-recruit-content h2 {
+    .speedrun-game-info p {
       margin: 0;
-      font-size: 34px;
-      font-weight: 700;
-      letter-spacing: -0.04em;
-    }
-
-    .about-recruit-content p {
-      max-width: 420px;
-      margin: 0;
-
       color: var(--color-text-muted);
-      font-size: 15px;
-      line-height: 2;
-    }
-
-    /* ========================================================
-       响应式
-       ======================================================== */
-
-    @media (max-width: 900px) {
-      .about-intro-card .page1-content {
-        margin-top: 100px;
-      }
-
-      .about-members-card {
-        padding: 24px;
-      }
-
-      .about-members-heading .heading {
-        font-size: 26px;
-      }
-
-      .about-member {
-        gap: 12px;
-        padding: 12px;
-      }
-
-      .about-member-avatar {
-        width: 50px;
-        height: 50px;
-        border-radius: 14px;
-      }
-
-      .about-statement-card .page3-content {
-        padding: 0 12px;
-      }
+      font-size: 12px;
+      line-height: 1.8;
     }
 
     @media (max-width: 560px) {
-      .about-intro-card .page1-content {
-        margin-top: 76px;
+      .speedrun-about {
+        gap: 14px;
       }
 
-      .about-members-card {
-        padding: 18px;
+      .speedrun-game {
+        gap: 12px;
+        padding: 13px;
       }
 
-      .about-members-heading {
-        margin-bottom: 12px;
+      .speedrun-game img {
+        width: 46px;
+        height: 46px;
       }
 
-      .about-members-heading .heading {
-        font-size: 22px;
+      .speedrun-game-info h2 {
+        font-size: 14px;
       }
 
-      .about-member {
-        gap: 10px;
-        min-height: 76px;
-        padding: 10px;
-      }
-
-      .about-member-avatar {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-      }
-
-      .about-member-name {
-        font-size: 13px;
-      }
-
-      .about-member-position {
-        font-size: 10px;
-      }
-
-      .about-member-link {
-        min-height: 34px;
-        padding: 0 10px;
-        font-size: 10px;
-      }
-
-      .about-recruit-content h2 {
-        font-size: 27px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .about-member,
-      .about-member-link {
-        transition: none;
+      .speedrun-game-info p {
+        font-size: 11px;
       }
     }
   </style>
 </head>
 
 <body>
-
   <div data-include="header"></div>
 
   <main class="snap-container">
+    <section class="snap-section">
+      <div class="huge-gradient-bg" style="right: -2%; top: 12%; font-size: 24vw;">SPEEDRUN</div>
 
-    <!-- ======================================================
-         第一页：整体概述
-         ====================================================== -->
+      <div class="card fixed-card visible">
+        <div class="speedrun-about">
+          <div class="page4-eyebrow">YIHOU SPEEDRUN</div>
+          <h1>关于速通</h1>
+          <p>速通（Speedrunning）是通过规划路线、熟练操作与不断优化策略，尽可能快速完成游戏目标的挑战方式。不同分类会有各自的规则、限制与排行榜。</p>
 
-    <section class="snap-section" id="page1">
-
-      <div
-        class="huge-gradient-bg"
-        style="right: -4%; top: 12%; font-size: 23vw;"
-      >ABOUT</div>
-
-      <div class="card fixed-card page1-card about-intro-card">
-
-        <div class="avatar-link top-left">
-          <img
-            class="avatar-img"
-            src="/src/speedrun/im1.png"
-            alt="猴几切片组"
-            onerror="this.style.display='none'"
-          >
-        </div>
-
-        <div class="page1-content">
-
-          <h1 class="display">关于猴几切片组</h1>
-
-          <p>
-            内容暂留空。
-          </p>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- ======================================================
-         第二页：成员列表
-         ====================================================== -->
-
-    <section class="snap-section" id="page2">
-
-      <div
-        class="huge-gradient-bg"
-        style="right: 0; top: 10%; font-size: 34vw;"
-      >TEAM</div>
-
-      <div class="card fixed-card page2-card about-members-card">
-
-        <div class="about-members-heading">
-          <h2 class="heading">成员列表</h2>
-          <p>猴几切片组 · Team Members</p>
-        </div>
-
-        <div class="about-member-scroll">
-          <div
-            class="about-member-list"
-            id="aboutMemberList"
-          >
-            <div class="about-member-empty">
-              <span class="about-member-empty-icon">◌</span>
-              <span>正在获取成员信息……</span>
+          <article class="speedrun-game">
+            <img src="/src/speedrun/hk.ico" alt="Hollow Knight">
+            <div class="speedrun-game-info">
+              <h2>空洞骑士 · Hollow Knight</h2>
+              <p>以圣巢为舞台的探索型动作冒险游戏。速通项目包含 Any%、All Skills、112% 等多种分类，路线规划与技巧运用是挑战的重要部分。</p>
             </div>
+          </article>
+
+          <article class="speedrun-game">
+            <img src="/src/speedrun/hks.ico" alt="Hollow Knight Silksong">
+            <div class="speedrun-game-info">
+              <h2>空洞骑士：丝之歌 · Silksong</h2>
+              <p>以 Hornet 为主角的动作冒险作品。游戏拥有独立的速通分类，玩家需要在探索、战斗与移动技巧之间寻找更高效的通关路线。</p>
+            </div>
+          </article>
+
+          <div class="profile-link-list">
+            <a class="profile-link-card" href="https://www.speedrun.com/hollowknight" target="_blank" rel="noopener noreferrer">
+              <span class="profile-link-icon profile-link-speedrun">S</span>
+              <span class="profile-link-text"><span class="profile-link-title">空洞骑士 Speedrun 榜单</span><span class="profile-link-subtitle">speedrun.com/hollowknight</span></span>
+              <span class="profile-link-arrow">↗</span>
+            </a>
+            <a class="profile-link-card" href="https://www.speedrun.com/silksong" target="_blank" rel="noopener noreferrer">
+              <span class="profile-link-icon profile-link-speedrun">S</span>
+              <span class="profile-link-text"><span class="profile-link-title">丝之歌 Speedrun 榜单</span><span class="profile-link-subtitle">speedrun.com/silksong</span></span>
+              <span class="profile-link-arrow">↗</span>
+            </a>
           </div>
         </div>
-
       </div>
-
     </section>
-
-
-    <!-- ======================================================
-         第三页：声明
-         ====================================================== -->
-
-    <section class="snap-section" id="page3">
-
-      <div
-        class="huge-gradient-bg"
-        style="right: 2%; top: 14%; font-size: 30vw;"
-      >NOTICE</div>
-
-      <div class="card fixed-card page3-card about-statement-card">
-
-        <div class="avatar-link top-right">
-          <img
-            class="avatar-img"
-            src="/src/speedrun/im2.png"
-            alt="切片组声明"
-            onerror="this.style.display='none'"
-          >
-        </div>
-
-        <div class="page3-content">
-
-          <h2 class="heading">声明</h2>
-
-          <p>
-            内容暂留空。
-          </p>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- ======================================================
-         第四页：招募
-         ====================================================== -->
-
-    <section class="snap-section" id="page4">
-
-      <div
-        class="huge-gradient-bg"
-        style="right: -2%; top: 12%; font-size: 35vw;"
-      >JOIN</div>
-
-      <div class="card fixed-card about-recruit-card">
-
-        <div class="about-recruit-content">
-
-          <h2>加入我们</h2>
-
-          <p>
-            招募内容暂留空。
-          </p>
-
-        </div>
-
-      </div>
-
-    </section>
-
   </main>
 
   <div data-include="footer"></div>
-
   <script src="/src/speedrun/theme.js"></script>
-
-  <script>
-    // ========================================================
-    // About 页面卡片入场动画
-    // ========================================================
-
-    (function () {
-      const cards = document.querySelectorAll('.fixed-card');
-
-      if (!cards.length) return;
-
-      if (!('IntersectionObserver' in window)) {
-        cards.forEach(card => {
-          card.classList.add('visible');
-        });
-
-        return;
-      }
-
-      const observer = new IntersectionObserver(
-        entries => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('visible');
-            }
-          });
-        },
-        {
-          threshold: 0.15
-        }
-      );
-
-      cards.forEach(card => {
-        observer.observe(card);
-      });
-    })();
-  </script>
-  
-  <script>
-    // ========================================================
-    // 工具
-    // ========================================================
-
-    function escapeHtml(value) {
-      return String(value == null ? '' : value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    // ========================================================
-    // 成员列表
-    // ========================================================
-
-    async function loadAboutMembers() {
-      const container = document.getElementById(
-        'aboutMemberList'
-      );
-
-      if (!container) return;
-
-      try {
-        const response = await fetch(
-          '/api/about/members',
-          {
-            credentials: 'same-origin',
-            cache: 'no-store'
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-          throw new Error(
-            data.error || `HTTP ${response.status}`
-          );
-        }
-
-        const members = Array.isArray(data.members)
-          ? data.members
-          : [];
-
-        if (members.length === 0) {
-          container.innerHTML = `
-            <div class="about-member-empty">
-              <span class="about-member-empty-icon">◌</span>
-              <span>暂时还没有公开的成员信息</span>
-            </div>
-          `;
-
-          return;
-        }
-
-        container.innerHTML = members.map(member => {
-          const index = Number(member.index);
-
-          const nickname = escapeHtml(
-            member.nickname
-          );
-
-          const position = escapeHtml(
-            member.position
-          );
-
-          const bilibili = escapeHtml(
-            member.bilibili
-          );
-
-          const avatar = `/src/admin/im${index}.png`;
-
-          const fallback = nickname
-            .charAt(0)
-            .replace(/'/g, '');
-
-          return `
-            <article class="about-member">
-
-              <img
-                class="about-member-avatar"
-                src="${avatar}"
-                alt="${nickname}"
-                loading="lazy"
-                onerror="
-                  this.style.display='none';
-                  this.insertAdjacentHTML(
-                    'afterend',
-                    '<span class=&quot;about-member-avatar&quot; ' +
-                    'style=&quot;display:flex;align-items:center;' +
-                    'justify-content:center;font-size:20px;' +
-                    'font-weight:800;color:var(--color-blurple);&quot;>' +
-                    '${fallback}' +
-                    '</span>'
-                  );
-                "
-              >
-
-              <div class="about-member-info">
-
-                <div class="about-member-name">
-                  ${nickname}
-                </div>
-
-                <span class="about-member-position">
-                  ${position}
-                </span>
-
-              </div>
-
-              <a
-                class="about-member-link"
-                href="${bilibili}"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="访问 ${nickname} 的 Bilibili 主页"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M8.2 3.4a1 1 0 0 1 1.4.2L12 6.8l2.4-3.2a1 1 0 1 1 1.6 1.2L14.5 7h2.8A3.7 3.7 0 0 1 21 10.7v6.6a3.7 3.7 0 0 1-3.7 3.7H6.7A3.7 3.7 0 0 1 3 17.3v-6.6A3.7 3.7 0 0 1 6.7 7h2.8L8 4.8a1 1 0 0 1 .2-1.4ZM6.7 9A1.7 1.7 0 0 0 5 10.7v6.6A1.7 1.7 0 0 0 6.7 19h10.6a1.7 1.7 0 0 0 1.7-1.7v-6.6A1.7 1.7 0 0 0 17.3 9H6.7Zm2.1 3a1 1 0 0 1 1 1v1a1 1 0 0 1-2 0v-1a1 1 0 0 1 1-1Zm6.4 0a1 1 0 0 1 1 1v1a1 1 0 0 1-2 0v-1a1 1 0 0 1 1-1Z"/>
-                </svg>
-
-                Bilibili
-
-              </a>
-
-            </article>
-          `;
-        }).join('');
-
-      } catch (error) {
-        console.error(
-          '[About] 成员列表加载失败：',
-          error
-        );
-
-        container.innerHTML = `
-          <div class="about-member-empty">
-            <span class="about-member-empty-icon">!</span>
-            <span>成员信息加载失败</span>
-            <span>${escapeHtml(error.message)}</span>
-          </div>
-        `;
-      }
-    }
-
-    document.addEventListener(
-      'DOMContentLoaded',
-      loadAboutMembers
-    );
-  </script>
-
 </body>
 </html>
