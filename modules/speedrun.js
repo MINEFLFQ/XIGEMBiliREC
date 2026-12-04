@@ -18,6 +18,14 @@ const CONFIG_DIR = path.join(ROOT, 'config', 'speedrun');
 
 const CACHE_FILE = path.join(CONFIG_DIR, 'runlist.json');
 
+// 切片组成员配置
+const ADMIN_CONFIG_FILE = path.join(
+  ROOT,
+  'config',
+  'admin',
+  'admin.json'
+);
+
 const API_BASE = 'https://www.speedrun.com/api/v1';
 
 // Speedrun.com 用户名
@@ -1753,6 +1761,168 @@ function createSpeedrunRouter() {
   router.get('/about', (req, res) => {
     sendPage('about.html', res);
   });
+
+  // ----------------------------------------------------------
+  // 获取切片组成员
+  // GET /api/about/members
+  // ----------------------------------------------------------
+
+  router.get(
+    '/api/about/members',
+    (req, res) => {
+      try {
+        // 配置文件不存在时，返回空成员列表
+        if (!fs.existsSync(ADMIN_CONFIG_FILE)) {
+          return res.json({
+            success: true,
+            members: []
+          });
+        }
+
+        const raw = fs.readFileSync(
+          ADMIN_CONFIG_FILE,
+          'utf8'
+        );
+
+        const config = JSON.parse(raw);
+
+        const sourceMembers = Array.isArray(config.members)
+          ? config.members
+          : [];
+
+        // 只公开页面需要的信息
+        const members = sourceMembers
+          .filter(member => {
+            return (
+              member &&
+              Number.isSafeInteger(Number(member.index)) &&
+              Number(member.index) >= 0 &&
+              typeof member.nickname === 'string' &&
+              typeof member.position === 'string'
+            );
+          })
+          .map(member => {
+            let bilibili = '';
+
+            try {
+              const url = new URL(
+                String(member.bilibili || '')
+              );
+
+              if (
+                url.protocol === 'https:' &&
+                (
+                  url.hostname === 'bilibili.com' ||
+                  url.hostname.endsWith('.bilibili.com')
+                )
+              ) {
+                bilibili = url.href;
+              }
+            } catch (_) {}
+
+            return {
+              index: Number(member.index),
+
+              nickname: member.nickname,
+
+              position: member.position,
+
+              bilibili
+            };
+          })
+          .sort((a, b) => a.index - b.index);
+
+        return res.json({
+          success: true,
+          members
+        });
+
+      } catch (error) {
+        console.error(
+          `[Speedrun] 成员信息读取失败：${error.message}`
+        );
+
+        return res.status(500).json({
+          success: false,
+          error: '成员信息读取失败'
+        });
+      }
+    }
+  );
+
+  // ----------------------------------------------------------
+  // 获取关于页面的成员信息
+  // GET /api/about/members
+  // ----------------------------------------------------------
+
+  router.get(
+    '/api/about/members',
+    (req, res) => {
+      const ADMIN_CONFIG_FILE = path.join(
+        ROOT,
+        'config',
+        'admin',
+        'admin.json'
+      );
+
+      try {
+        if (!fs.existsSync(ADMIN_CONFIG_FILE)) {
+          return res.json({
+            success: true,
+            members: []
+          });
+        }
+
+        const content = fs.readFileSync(
+          ADMIN_CONFIG_FILE,
+          'utf8'
+        );
+
+        const config = JSON.parse(content);
+
+        const members = Array.isArray(config.members)
+          ? config.members
+          : [];
+
+        const safeMembers = members
+          .filter(member => {
+            return (
+              member &&
+              Number.isInteger(Number(member.index)) &&
+              Number(member.index) >= 0 &&
+              typeof member.nickname === 'string' &&
+              typeof member.position === 'string' &&
+              typeof member.bilibili === 'string' &&
+              /^https:\/\/(?:www\.)?bilibili\.com\//i.test(
+                member.bilibili
+              )
+            );
+          })
+          .map(member => ({
+            index: Number(member.index),
+            nickname: member.nickname,
+            position: member.position,
+            bilibili: member.bilibili
+          }));
+
+        return res.json({
+          success: true,
+          members: safeMembers
+        });
+
+      } catch (error) {
+        console.error(
+          '[About] 读取成员配置失败：',
+          error.message
+        );
+
+        return res.status(500).json({
+          success: false,
+          error: '读取成员信息失败'
+        });
+      }
+    }
+  );
 
   // ----------------------------------------------------------
   // 获取成绩数据

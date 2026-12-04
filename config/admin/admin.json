@@ -15,7 +15,7 @@
     },
     {
       "index": 2,
-      "nickname": "示例成员 A",
+      "nickname": "冰岚樱月袭",
       "position": "管理员",
       "bilibili": "https://space.bilibili.com/279299231"
     },
@@ -24,6 +24,18 @@
       "nickname": "uuウサギ",
       "position": "管理员",
       "bilibili": "https://space.bilibili.com/1813853104"
+    },
+    {
+      "index": 4,
+      "nickname": "测试1",
+      "position": "管理员",
+      "bilibili": "https://space.bilibili.com/"
+    },
+    {
+      "index": 5,
+      "nickname": "测试2",
+      "position": "管理员",
+      "bilibili": "https://space.bilibili.com/"
     }
   ]
 }
