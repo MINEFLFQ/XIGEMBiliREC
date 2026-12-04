@@ -463,42 +463,6 @@
       }
 
       /* ========================================================
-       分类卡片
-       ======================================================== */
-
-      /* ========================================================
-       分类卡片：复用首页世界纪录表格单元格风格
-       ======================================================== */
-
-      .runlist-category {
-        display: inline-flex;
-        align-items: center;
-        justify-content: flex-start;
-        text-align: left;
-
-        width: fit-content;
-        max-width: 100%;
-        min-height: 39px;
-        box-sizing: border-box;
-        padding: 12px;
-
-        border-radius: 12px;
-
-        background: rgba(255, 255, 255, 0.04);
-
-        color: var(--color-text);
-        font-size: 12px;
-        font-weight: 600;
-        line-height: 1.4;
-
-        overflow-wrap: anywhere;
-      }
-
-      [data-theme="light"] .runlist-category {
-        background: rgba(255, 255, 255, 0.5);
-      }
-
-      /* ========================================================
        排名卡片
        ======================================================== */
 
@@ -648,75 +612,61 @@
        ======================================================== */
 
       .runlist-play {
-        position: relative;
         justify-self: end;
 
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
 
-        width: 104px;
-        min-height: 42px;
-        padding: 0 16px !important;
+        width: 30px;
+        height: 30px;
+        min-height: 30px;
+        padding: 0 !important;
+        box-sizing: border-box;
 
-        border-radius: 999px !important;
+        border-radius: 50%;
+        background: var(--color-blurple);
         text-decoration: none;
-
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-
-        overflow: hidden;
-        isolation: isolate;
 
         transition:
           transform 200ms ease,
-          box-shadow 200ms ease,
-          filter 200ms ease;
-      }
+          background 200ms ease,
+          box-shadow 200ms ease;
 
-      .runlist-play::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: 0;
-
-        background: linear-gradient(
-          110deg,
-          transparent 15%,
-          rgba(255, 255, 255, 0.42) 48%,
-          transparent 78%
-        );
-
-        transform: translateX(-130%);
-        transition: transform 650ms ease;
-        pointer-events: none;
-      }
-
-      .runlist-play:hover::before {
-        transform: translateX(130%);
+        box-shadow: 0 4px 12px rgba(109, 93, 252, 0.28);
       }
 
       .runlist-play:hover {
-        transform: translateY(-2px);
-        filter: brightness(1.06);
+        transform: scale(1.12);
+        background: var(--color-coral);
+        box-shadow: 0 6px 16px rgba(255, 107, 107, 0.3);
       }
 
-      .runlist-play svg,
-      .runlist-play span {
-        position: relative;
-        z-index: 1;
+      .runlist-play::after {
+        content: "";
+        display: block;
+
+        width: 0;
+        height: 0;
+
+        border-top: 5px solid transparent;
+        border-bottom: 5px solid transparent;
+        border-left: 8px solid #fff;
+
+        margin-left: 3px;
       }
 
-      .runlist-play svg {
-        width: 16px;
-        height: 16px;
-        flex-shrink: 0;
+      [data-theme="dark"] .runlist-play {
+        background: var(--color-champagne);
+        box-shadow: 0 4px 12px rgba(228, 184, 99, 0.2);
       }
 
-      .runlist-play-heading {
-        text-align: right;
+      [data-theme="dark"] .runlist-play:hover {
+        background: var(--color-mint);
+      }
+
+      [data-theme="dark"] .runlist-play::after {
+        border-left-color: var(--color-night-deep);
       }
 
       .runlist-play-heading {
@@ -724,6 +674,7 @@
         font-size: 11px;
         font-weight: 800;
         letter-spacing: 0.04em;
+        text-align: right;
       }
 
       /* ========================================================
@@ -1318,10 +1269,11 @@
 
         function renderCategory(run) {
           return `
-          <div class="runlist-category">
-            ${escapeHtml(run.Category || "Unknown")}
-          </div>
-        `;
+            <span
+              class="badge badge-ready"
+              style="font-size:10px;padding:2px 8px;"
+            >${escapeHtml(run.Category || "Unknown")}</span>
+          `;
         }
 
         // ======================================================
@@ -1362,20 +1314,11 @@
             </div>
 
             <a
-              class="runlist-play btn btn-primary"
+              class="runlist-play"
               href="/runvideo?id=${runId}"
               title="播放这条速通记录"
               aria-label="播放这条速通记录"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M8 5.8c0-.8.9-1.3 1.6-.9l9 5.2a1 1 0 0 1 0 1.8l-9 5.2c-.7.4-1.6-.1-1.6-.9V5.8Z"/>
-              </svg>
-
-              <span>播放</span>
             </a>
 
           </div>
