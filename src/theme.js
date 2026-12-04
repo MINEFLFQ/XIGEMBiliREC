@@ -88,7 +88,7 @@
     
     let isAdmin = false;
     try {
-      // ✅ 修复：加上 BASE 前缀，确保接口路径正确
+      // 修复：加上 BASE 前缀，确保接口路径正确
       const res = await fetch(BASE + 'api/me', { credentials: 'same-origin' });
       
       // 如果未登录（401），不报错，直接按普通用户处理（后续会被拦截器踢回登录页）

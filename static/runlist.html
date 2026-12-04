@@ -469,22 +469,23 @@
       .runlist-rank {
         display: inline-flex;
         align-items: center;
-        justify-content: flex-start;
-        text-align: left;
+        justify-content: center;
+        text-align: center;
 
-        width: fit-content;
+        width: 74px;
         min-width: 74px;
         min-height: 39px;
         padding: 7px 12px;
 
+        box-sizing: border-box;
         border-radius: 12px;
 
         background: var(--surface-raised);
         box-shadow: var(--shadow-raised);
 
         color: var(--color-text);
-        font-size: 14px;
-        font-weight: 700;
+        font-size: 15.5px;
+        font-weight: 900;
         font-variant-numeric: tabular-nums;
 
         white-space: nowrap;
@@ -547,8 +548,8 @@
 
       .runlist-rank.old {
         color: var(--color-text-muted);
-        font-size: 12px;
-        font-weight: 500;
+        font-size: 15.5px;
+        font-weight: 900;
         opacity: 0.75;
       }
 
@@ -936,17 +937,17 @@
 
       <section class="runlist-stats">
         <div class="runlist-stat">
-          <div class="runlist-stat-label">VERIFIED RUNS</div>
+          <div class="runlist-stat-label">成绩总数</div>
           <div class="runlist-stat-value" id="statRuns">—</div>
         </div>
 
         <div class="runlist-stat">
-          <div class="runlist-stat-label">PERSONAL BESTS</div>
+          <div class="runlist-stat-label">个人最佳</div>
           <div class="runlist-stat-value" id="statPB">—</div>
         </div>
 
         <div class="runlist-stat">
-          <div class="runlist-stat-label">WORLD RECORDS</div>
+          <div class="runlist-stat-label">世界纪录</div>
           <div class="runlist-stat-value" id="statWR">—</div>
         </div>
       </section>
@@ -982,7 +983,7 @@
 
           <div class="runlist-head-cell">
             <button type="button" data-sort="category">
-              分类
+              项目
               <span class="sort-arrow">↕</span>
             </button>
           </div>
@@ -1193,41 +1194,44 @@
 
           if (rank === null) {
             return `
-            <div class="runlist-rank old">
-              Old
-            </div>
-          `;
+              <div class="runlist-rank old">
+                Old
+              </div>
+            `;
           }
 
-          if (rank === 1) {
-            return `
-            <div class="runlist-rank medal-1">
-              1st
-            </div>
-          `;
+          const lastTwoDigits = rank % 100;
+
+          let suffix = "th";
+
+          if (lastTwoDigits < 11 || lastTwoDigits > 13) {
+            switch (rank % 10) {
+              case 1:
+                suffix = "st";
+                break;
+              case 2:
+                suffix = "nd";
+                break;
+              case 3:
+                suffix = "rd";
+                break;
+            }
           }
 
-          if (rank === 2) {
-            return `
-            <div class="runlist-rank medal-2">
-              2nd
-            </div>
-          `;
-          }
-
-          if (rank === 3) {
-            return `
-            <div class="runlist-rank medal-3">
-              3rd
-            </div>
-          `;
-          }
+          const className =
+            rank === 1
+              ? "medal-1"
+              : rank === 2
+                ? "medal-2"
+                : rank === 3
+                  ? "medal-3"
+                  : "normal";
 
           return `
-          <div class="runlist-rank normal">
-            #${rank}
-          </div>
-        `;
+            <div class="runlist-rank ${className}">
+              ${rank}${suffix}
+            </div>
+          `;
         }
 
         // ======================================================
@@ -1271,7 +1275,7 @@
           return `
             <span
               class="badge badge-ready"
-              style="font-size:10px;padding:2px 8px;"
+              style="font-size:10px;padding:7px 12px;"
             >${escapeHtml(run.Category || "Unknown")}</span>
           `;
         }
