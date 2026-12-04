@@ -301,10 +301,20 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
 
       min-width: 0;
-      margin-bottom: 25px;
+      min-height: 54px;
+      height: 54px;
+      margin-bottom: 0;
+    }
+
+    .runvideo-game-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .runvideo-game-left {
@@ -532,34 +542,46 @@
     .runvideo-meta-list {
       display: flex;
       flex-direction: column;
-      gap: 17px;
+      gap: 0;
     }
 
     .runvideo-meta-item {
       display: flex;
-      flex-direction: column;
-      gap: 5px;
-      min-width: 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+
+      width: 100%;
+      height: 54px;
+      min-height: 54px;
+      box-sizing: border-box;
     }
 
     .runvideo-meta-label {
+      flex-shrink: 0;
+      width: 64px;
+
       color: var(--color-text-muted);
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.11em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
     }
 
     .runvideo-meta-value {
+      flex: 1;
+      min-width: 0;
+
       color: var(--color-text);
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 650;
       line-height: 1.5;
+      text-align: right;
       overflow-wrap: anywhere;
     }
 
     .runvideo-meta-value.lrt {
-      font-size: clamp(22px, 3vw, 30px);
+      font-size: clamp(22px, 3vw, 26px);
       font-weight: 900;
       letter-spacing: -0.045em;
       font-variant-numeric: tabular-nums;
@@ -571,7 +593,7 @@
     }
 
     .runvideo-meta-value.patch {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 800;
     }
 
@@ -859,8 +881,8 @@
       }
 
       .runvideo-game-icon {
-        width: 47px;
-        height: 47px;
+        width: 54px;
+        height: 54px;
       }
 
       .runvideo-game-row {
@@ -974,6 +996,8 @@
 
           <div class="runvideo-game-row">
 
+            <!-- 左侧：游戏图标 + 项目名称 -->
+
             <div class="runvideo-game-left">
 
               <div class="runvideo-game-icon">
@@ -1001,22 +1025,28 @@
                   —
                 </div>
 
-                <div
-                  class="runvideo-rank"
-                  id="rankValue"
-                >
-                  —
-                </div>
-
               </div>
 
             </div>
 
-            <div
-              class="runvideo-record"
-              id="recordType"
-            >
-              —
+            <!-- 右侧：排名 + PB/WR/OLD -->
+
+            <div class="runvideo-game-right">
+
+              <div
+                class="runlist-rank"
+                id="rankValue"
+              >
+                —
+              </div>
+
+              <div
+                class="runvideo-record"
+                id="recordType"
+              >
+                —
+              </div>
+
             </div>
 
           </div>
