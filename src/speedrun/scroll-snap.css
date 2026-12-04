@@ -1087,3 +1087,23 @@ body {
     transform: none;
   }
 }
+
+/* ---------- 第一页：修正内容顶部留白 ---------- */
+.page1-content {
+  margin-top: 0;
+  justify-content: flex-start;
+}
+
+@media (max-width: 900px) {
+  .page1-content {
+    margin-top: 0;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .page1-content {
+    margin-top: 0;
+    justify-content: flex-start;
+  }
+}

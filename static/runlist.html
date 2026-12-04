@@ -467,6 +467,10 @@
        分类卡片
        ======================================================== */
 
+    /* ========================================================
+       分类卡片：复用首页世界纪录表格单元格风格
+       ======================================================== */
+
     .runlist-category {
       display: inline-flex;
       align-items: center;
@@ -476,12 +480,12 @@
       width: fit-content;
       max-width: 100%;
       min-height: 39px;
-      padding: 8px 13px;
+      box-sizing: border-box;
+      padding: 12px;
 
       border-radius: 12px;
 
-      background: var(--surface-raised);
-      box-shadow: var(--shadow-raised);
+      background: rgba(255, 255, 255, 0.04);
 
       color: var(--color-text);
       font-size: 12px;
@@ -489,14 +493,10 @@
       line-height: 1.4;
 
       overflow-wrap: anywhere;
-      transition:
-        transform 180ms ease,
-        box-shadow 180ms ease;
     }
 
-    .runlist-row:hover .runlist-category {
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-raised-hover);
+    [data-theme="light"] .runlist-category {
+      background: rgba(255, 255, 255, 0.5);
     }
 
     /* ========================================================
