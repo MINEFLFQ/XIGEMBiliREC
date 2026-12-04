@@ -1749,6 +1749,11 @@ function createSpeedrunRouter() {
     sendPage('runvideo.html', res);
   });
 
+  // 关于切片组
+  router.get('/about', (req, res) => {
+    sendPage('about.html', res);
+  });
+
   // ----------------------------------------------------------
   // 获取成绩数据
   // GET /api/speedrun/runs
