@@ -26,7 +26,10 @@
       'video',
       'video.html',
       'admin',
-      'admin.html'
+      'admin.html',
+      'runlist',
+      'runvideo',
+      'about'
     ]);
 
     if (appPageNames.has(lastSegment)) {
@@ -78,54 +81,67 @@
     const el = document.querySelector('[data-include="header"]');
     if (!el) return;
 
-    // 如果是登录页，不需要渲染复杂的头部
+    // 登录页不显示导航栏
     if (window.location.pathname.includes('login')) {
-      el.innerHTML = ''; 
+      el.innerHTML = '';
       return;
     }
 
-    // 基础导航（锚点导航）
+    // 所有 Speedrun 页面统一使用固定路由
     const links = [
-      { href: '#', label: '主页' },
-      { href: '#records', label: '速通记录' },
-      { href: '#team', label: '关于切片组' }
+      { href: '/', label: '主页' },
+      { href: '/runlist', label: '速通记录' },
+      { href: '/about', label: '关于切片组' }
     ];
 
-    const currentHash = window.location.hash || '#';
+    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
 
     el.outerHTML = `
       <header class="site-header">
         <div class="container">
+
           <a class="brand" href="/">
-            <img class="brand-logo" src="/src/speedrun/logo.png" alt="logo" onerror="this.style.display='none'">
+            <img
+              class="brand-logo"
+              src="/src/speedrun/logo.png"
+              alt="logo"
+              onerror="this.style.display='none'"
+            >
             <span>猴几切片组</span>
           </a>
+
           <nav>
-            ${links.map(l => {
-              const isActive = currentHash === l.href || (l.href !== '#' && currentHash.startsWith(l.href));
-              return `<a href="${l.href}"${isActive ? ' class="active"' : ''}>${l.label}</a>`;
+            ${links.map(link => {
+              const isActive = currentPath === link.href;
+
+              return `
+                <a
+                  href="${link.href}"
+                  ${isActive ? 'class="active"' : ''}
+                >${link.label}</a>
+              `;
             }).join('')}
           </nav>
+
           <div class="header-right">
-            <button class="theme-toggle" type="button" aria-label="切换主题">☾</button>
+            <button
+              class="theme-toggle"
+              type="button"
+              aria-label="切换主题"
+            >☾</button>
           </div>
+
         </div>
       </header>
     `;
 
     const tbtn = document.querySelector('.theme-toggle');
-    if (tbtn) tbtn.addEventListener('click', toggleTheme);
+
+    if (tbtn) {
+      tbtn.addEventListener('click', toggleTheme);
+    }
 
     applyTheme(resolveTheme());
-
-    // 点击导航时更新 active 状态
-    const navLinks = document.querySelectorAll('.site-header nav a');
-    navLinks.forEach(a => {
-      a.addEventListener('click', () => {
-        navLinks.forEach(item => item.classList.remove('active'));
-        a.classList.add('active');
-      });
-    });
   }
 
   async function renderFooter() {
